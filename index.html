@@ -251,7 +251,7 @@
   <p style="text-align:center; font-size:12px;">Thank you for choosing ONESATHI!</p>
 </div>
 
-<!-- APPLY MODAL WITH DOCUMENT UPLOAD -->
+<!-- APPLY MODAL WITH PHOTO & DOCUMENT UPLOAD -->
 <div id="applyModal" class="modal-bg hidden">
   <div class="modal">
     <h3 id="applyTitle" style="color:var(--primary); margin-bottom:4px;">Apply Service</h3>
@@ -266,7 +266,9 @@
       <input id="custPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" />
 
       <div class="file-box">
-        <label style="margin-top:0;">Upload Aadhaar Card (Photo / PDF)</label>
+        <label style="margin-top:0;">Upload Passport Size Photo (JPG / PNG)</label>
+        <input id="docPhoto" type="file" accept="image/*" />
+        <label>Upload Aadhaar Card (Photo / PDF)</label>
         <input id="docAadhaar" type="file" accept="image/*,.pdf" />
         <label>Upload Birth Certificate (Photo / PDF)</label>
         <input id="docBirthCert" type="file" accept="image/*,.pdf" />
@@ -433,9 +435,11 @@
 
     try {
       const ref_no = 'OS-' + Date.now().toString().slice(-6);
+      const photoFile = document.getElementById('docPhoto').files[0];
       const aadhaarFile = document.getElementById('docAadhaar').files[0];
       const birthFile = document.getElementById('docBirthCert').files[0];
 
+      const photo_url = await uploadDocFile(photoFile, ref_no, 'photo');
       const aadhaar_url = await uploadDocFile(aadhaarFile, ref_no, 'aadhaar');
       const birth_cert_url = await uploadDocFile(birthFile, ref_no, 'birth-cert');
 
@@ -447,6 +451,7 @@
         customer_name: document.getElementById('custName').value.trim(),
         phone: document.getElementById('custPhone').value.trim(),
         notes: document.getElementById('custNotes').value.trim(),
+        photo_url,
         aadhaar_url,
         birth_cert_url,
         status: 'Pending'
@@ -459,7 +464,8 @@
       e.target.reset();
       showToast(`Submitted! Ref ID: ${ref_no}`);
 
-      const waText = `New Application on ONESATHI\nRef: ${ref_no}\nService: ${payload.service_name}\nCharge: Rs. ${payload.charge}\nName: ${payload.customer_name}\nPhone: ${payload.phone}\nDocs Uploaded: ${(aadhaar_url?'Aadhaar ':'')}${(birth_cert_url?'BirthCert':'') || 'None'}`;
+      const docsList = `${photo_url ? 'Photo ' : ''}${aadhaar_url ? 'Aadhaar ' : ''}${birth_cert_url ? 'BirthCert' : ''}`.trim() || 'None';
+      const waText = `New Application on ONESATHI\nRef: ${ref_no}\nService: ${payload.service_name}\nCharge: Rs. ${payload.charge}\nName: ${payload.customer_name}\nPhone: ${payload.phone}\nDocs Uploaded: ${docsList}`;
       if (confirm(`Application Submitted!\nRef ID: ${ref_no}\n\nSend confirmation on WhatsApp?`)) {
         window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waText)}`, '_blank');
       }
@@ -536,9 +542,10 @@
     adminApps = data || [];
     document.getElementById('appsBody').innerHTML = adminApps.map(a => {
       const docsHtml = `
+        ${a.photo_url ? `<a class="doc-link" href="${a.photo_url}" target="_blank">Photo</a>` : ''}
         ${a.aadhaar_url ? `<a class="doc-link" href="${a.aadhaar_url}" target="_blank">Aadhaar</a>` : ''}
         ${a.birth_cert_url ? `<a class="doc-link" href="${a.birth_cert_url}" target="_blank">Birth Cert</a>` : ''}
-        ${(!a.aadhaar_url && !a.birth_cert_url) ? '<small style="color:#94a3b8;">None</small>' : ''}
+        ${(!a.photo_url && !a.aadhaar_url && !a.birth_cert_url) ? '<small style="color:#94a3b8;">None</small>' : ''}
       `;
       return `
       <tr>
