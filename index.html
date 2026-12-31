@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f4c81" />
+  <title>ONESATHI – India's All-in-One Service Platform</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" type="image/png" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #0a355c;
+      --accent: #f97316;
+      --whatsapp: #16a34a;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 80px; }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; padding: 16px; position: sticky; top: 0; z-index: 50;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .nav { max-width: 960px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 1.3rem; letter-spacing: 0.5px; }
+    .brand p { font-size: 0.72rem; opacity: 0.9; }
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 14px; font-weight: 600;
+      cursor: pointer; font-size: 0.88rem; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .btn-light { background: #fff; color: var(--primary); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-wa { background: var(--whatsapp); color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; padding: 6px 10px; font-size: 0.8rem; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+    .container { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .hero {
+      background: #fff; border-radius: var(--radius); padding: 18px;
+      border: 1px solid var(--border); margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .hero h2 { font-size: 1.15rem; color: var(--primary); }
+    .hero p { font-size: 0.85rem; color: var(--muted); }
+    .search-bar {
+      width: 100%; padding: 11px 14px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.95rem; margin-bottom: 14px; outline: none;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .badge {
+      display: inline-block; background: #e0f2fe; color: var(--primary);
+      font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 99px; width: fit-content;
+    }
+    .price { font-size: 1.2rem; font-weight: 800; color: #0f766e; }
+    .docs { font-size: 0.8rem; color: var(--muted); }
+    .card-actions { display: flex; gap: 8px; margin-top: 6px; }
+    .hidden { display: none !important; }
+    .panel {
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; margin-bottom: 16px;
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab { background: #e2e8f0; color: var(--text); border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .tab.active { background: var(--primary); color: #fff; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: left; }
+    th { background: #f8fafc; color: var(--muted); }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal { background: #fff; border-radius: var(--radius); width: 100%; max-width: 440px; padding: 20px; max-height: 90vh; overflow-y: auto; }
+    .wa-float {
+      position: fixed; bottom: 18px; right: 18px; background: var(--whatsapp); color: #fff;
+      padding: 12px 18px; border-radius: 99px; font-weight: 700; text-decoration: none;
+      box-shadow: 0 4px 14px rgba(22,163,74,0.4); z-index: 90;
+    }
+    .toast {
+      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px;
+      font-size: 0.88rem; z-index: 200;
+    }
+    footer { text-align: center; font-size: 0.8rem; color: var(--muted); padding: 20px 10px; }
+    @media print {
+      header, .wa-float, #publicView, #adminView, footer, .no-print { display: none !important; }
+      #receiptPrintArea { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="brand">
+      <h1>ONESATHI</h1>
+      <p>India's All-in-One Service Platform</p>
+    </div>
+    <div>
+      <button id="authBtn" class="btn btn-light" onclick="toggleAdminModal()">Admin Login</button>
+      <button id="logoutBtn" class="btn btn-danger hidden" onclick="logoutAdmin()">Logout</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div id="publicView">
+    <div class="hero">
+      <div>
+        <h2>Sonapur Bus Stand, West Bengal</h2>
+        <p>Fast, trusted online forms, banking/CSP, PAN, bill pay & local services.</p>
+      </div>
+      <a class="btn btn-wa" href="https://wa.me/918617531759?text=Hello%20ONESATHI,%20I%20need%20help%20with%20a%20service." target="_blank">
+        WhatsApp: 8617531759
+      </a>
+    </div>
+
+    <input id="searchInput" class="search-bar" type="text" placeholder="Search service (e.g. PAN, CSP, Form, Bill)..." oninput="renderServices()" />
+    <div id="serviceGrid" class="grid">Loading services...</div>
+  </div>
+
+  <div id="adminView" class="hidden">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <h2>Admin Dashboard</h2>
+        <button class="btn btn-light btn-sm" onclick="showPublic()">Back to Website</button>
+      </div>
+
+      <div class="tabs">
+        <button id="tabApps" class="tab active" onclick="switchTab('apps')">Applications / Bills</button>
+        <button id="tabServices" class="tab" onclick="switchTab('services')">Manage Services & Rates</button>
+      </div>
+
+      <div id="appsSection">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ref / Date</th>
+                <th>Customer</th>
+                <th>Service</th>
+                <th>Charge</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="appsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="servicesSection" class="hidden">
+        <form id="serviceForm" onsubmit="saveService(event)" style="background:#f8fafc; padding:14px; border-radius:10px; margin-bottom:16px;">
+          <input type="hidden" id="svcId" />
+          <h3 id="svcFormTitle" style="margin-bottom:8px;">Add New Service</h3>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap:10px;">
+            <div>
+              <label>Service Name *</label>
+              <input id="svcName" required placeholder="e.g. Voter Card Apply" />
+            </div>
+            <div>
+              <label>Category</label>
+              <input id="svcCat" placeholder="e.g. Document" value="General" />
+            </div>
+            <div>
+              <label>Charge / Rate (Rs.) *</label>
+              <input id="svcPrice" type="number" min="0" required placeholder="100" />
+            </div>
+          </div>
+          <label>Documents Needed</label>
+          <input id="svcDocs" placeholder="e.g. Aadhaar Card, 2 Photos" />
+          <div style="margin-top:12px; display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary">Save Service</button>
+            <button type="button" class="btn btn-light" onclick="resetServiceForm()">Clear</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Service</th>
+                <th>Category</th>
+                <th>Rate (Rs.)</th>
+                <th>Active</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminSvcBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="receiptPrintArea" style="display:none; max-width:600px; margin:20px auto; padding:24px; border:1px solid #000; font-family:sans-serif;">
+  <h2 style="text-align:center; margin-bottom:4px;">ONESATHI</h2>
+  <p style="text-align:center; font-size:12px; margin-bottom:16px;">Sonapur Bus Stand, West Bengal | Helpdesk/WhatsApp: 8617531759</p>
+  <hr style="margin-bottom:14px;" />
+  <div id="receiptDetails" style="font-size:14px; line-height:1.8;"></div>
+  <hr style="margin:16px 0;" />
+  <p style="text-align:center; font-size:12px;">Thank you for choosing ONESATHI!</p>
+</div>
+
+<div id="applyModal" class="modal-bg hidden">
+  <div class="modal">
+    <h3 id="applyTitle" style="color:var(--primary); margin-bottom:4px;">Apply Service</h3>
+    <p id="applyMeta" style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;"></p>
+    <form onsubmit="submitApplication(event)">
+      <input type="hidden" id="appSvcId" />
+      <input type="hidden" id="appSvcName" />
+      <input type="hidden" id="appCharge" />
+      <label>Full Name *</label>
+      <input id="custName" required placeholder="Enter your full name" />
+      <label>Mobile / WhatsApp Number *</label>
+      <input id="custPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" />
+      <label>Extra Details (Optional)</label>
+      <textarea id="custNotes" rows="2" placeholder="Any notes or preferred time..."></textarea>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button type="submit" class="btn btn-primary" style="flex:1; justify-content:center;">Submit Application</button>
+        <button type="button" class="btn btn-light" onclick="closeApplyModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="loginModal" class="modal-bg hidden">
+  <div class="modal">
+    <h3 style="color:var(--primary); margin-bottom:10px;">Admin Panel Login</h3>
+    <form onsubmit="loginAdmin(event)">
+      <label>Admin Email</label>
+      <input id="loginEmail" type="email" required placeholder="admin@email.com" />
+      <label>Password</label>
+      <input id="loginPass" type="password" required placeholder="Password" />
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button type="submit" class="btn btn-primary" style="flex:1; justify-content:center;">Login</button>
+        <button type="button" class="btn btn-light" onclick="document.getElementById('loginModal').classList.add('hidden')">Close</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<a class="wa-float" href="https://wa.me/918617531759?text=Hello%20ONESATHI,%20I%20have%20a%20query." target="_blank">WhatsApp</a>
+
+<footer>
+  <strong>ONESATHI</strong> – Sonapur Bus Stand, West Bengal | Helpdesk: 8617531759
+</footer>
+
+<script>
+  const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_YOUR_KEY_HERE';
+
+  const WA_NUMBER = '918617531759';
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let publicServices = [];
+  let adminServices = [];
+  let adminApps = [];
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    setTimeout(() => t.classList.add('hidden'), 3200);
+  }
+
+  async function loadPublicServices() {
+    const grid = document.getElementById('serviceGrid');
+    const { data, error } = await db.from('services').select('*').eq('active', true).order('created_at', { ascending: false });
+    if (error) {
+      grid.innerHTML = `<p style="color:#dc2626;">Could not load services. Check SUPABASE_URL and SUPABASE_KEY.</p>`;
+      return;
+    }
+    publicServices = data || [];
+    renderServices();
+  }
+
+  function renderServices() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const grid = document.getElementById('serviceGrid');
+    const filtered = publicServices.filter(s =>
+      s.name.toLowerCase().includes(q) || (s.category || '').toLowerCase().includes(q)
+    );
+    if (!filtered.length) {
+      grid.innerHTML = `<p style="color:var(--muted);">No services found.</p>`;
+      return;
+    }
+    grid.innerHTML = filtered.map(s => `
+      <div class="card">
+        <div>
+          <span class="badge">${s.category || 'General'}</span>
+          <h3 style="margin-top:8px; font-size:1.02rem;">${s.name}</h3>
+          <div class="price">Rs. ${Number(s.price).toFixed(0)}</div>
+          <p class="docs">Docs: ${s.docs_needed || 'Contact helpdesk'}</p>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm" style="flex:1; justify-content:center;" onclick='openApply("${s.id}")'>Apply Now</button>
+          <a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('Hello ONESATHI, I want to apply for: ' + s.name + ' (Rs. ' + s.price + ')')}">WhatsApp</a>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openApply(id) {
+    const s = publicServices.find(x => x.id === id);
+    if (!s) return;
+    document.getElementById('appSvcId').value = s.id;
+    document.getElementById('appSvcName').value = s.name;
+    document.getElementById('appCharge').value = s.price;
+    document.getElementById('applyTitle').textContent = s.name;
+    document.getElementById('applyMeta').textContent = `Charge: Rs. ${s.price} | Docs: ${s.docs_needed || 'As required'}`;
+    document.getElementById('applyModal').classList.remove('hidden');
+  }
+
+  function closeApplyModal() {
+    document.getElementById('applyModal').classList.add('hidden');
+  }
+
+  async function submitApplication(e) {
+    e.preventDefault();
+    const ref_no = 'OS-' + Date.now().toString().slice(-6);
+    const payload = {
+      ref_no,
+      service_id: document.getElementById('appSvcId').value,
+      service_name: document.getElementById('appSvcName').value,
+      charge: Number(document.getElementById('appCharge').value),
+      customer_name: document.getElementById('custName').value.trim(),
+      phone: document.getElementById('custPhone').value.trim(),
+      notes: document.getElementById('custNotes').value.trim(),
+      status: 'Pending'
+    };
+    const { error } = await db.from('applications').insert([payload]);
+    if (error) {
+      showToast('Error: ' + error.message);
+      return;
+    }
+    closeApplyModal();
+    e.target.reset();
+    showToast(`Submitted! Ref ID: ${ref_no}`);
+    const waText = `New Application on ONESATHI\nRef: ${ref_no}\nService: ${payload.service_name}\nCharge: Rs. ${payload.charge}\nName: ${payload.customer_name}\nPhone: ${payload.phone}\nNotes: ${payload.notes}`;
+    if (confirm(`Application Submitted!\nRef ID: ${ref_no}\n\nSend confirmation on WhatsApp?`)) {
+      window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waText)}`, '_blank');
+    }
+  }
+
+  async function checkSession() {
+    const { data: { session } } = await db.auth.getSession();
+    if (session) {
+      document.getElementById('authBtn').textContent = 'Admin Panel';
+      document.getElementById('logoutBtn').classList.remove('hidden');
+    } else {
+      document.getElementById('authBtn').textContent = 'Admin Login';
+      document.getElementById('logoutBtn').classList.add('hidden');
+    }
+  }
+
+  async function toggleAdminModal() {
+    const { data: { session } } = await db.auth.getSession();
+    if (session) showAdmin();
+    else document.getElementById('loginModal').classList.remove('hidden');
+  }
+
+  async function loginAdmin(e) {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPass').value;
+    const { error } = await db.auth.signInWithPassword({ email, password });
+    if (error) {
+      showToast('Login failed: ' + error.message);
+      return;
+    }
+    document.getElementById('loginModal').classList.add('hidden');
+    e.target.reset();
+    await checkSession();
+    showAdmin();
+  }
+
+  async function logoutAdmin() {
+    await db.auth.signOut();
+    await checkSession();
+    showPublic();
+    showToast('Logged out');
+  }
+
+  function showAdmin() {
+    document.getElementById('publicView').classList.add('hidden');
+    document.getElementById('adminView').classList.remove('hidden');
+    loadAdminApps();
+    loadAdminServices();
+  }
+
+  function showPublic() {
+    document.getElementById('adminView').classList.add('hidden');
+    document.getElementById('publicView').classList.remove('hidden');
+    loadPublicServices();
+  }
+
+  function switchTab(tab) {
+    document.getElementById('appsSection').classList.toggle('hidden', tab !== 'apps');
+    document.getElementById('servicesSection').classList.toggle('hidden', tab !== 'services');
+    document.getElementById('tabApps').classList.toggle('active', tab === 'apps');
+    document.getElementById('tabServices').classList.toggle('active', tab === 'services');
+  }
+
+  async function loadAdminApps() {
+    const { data, error } = await db.from('applications').select('*').order('created_at', { ascending: false });
+    if (error) { showToast(error.message); return; }
+    adminApps = data || [];
+    document.getElementById('appsBody').innerHTML = adminApps.map(a => `
+      <tr>
+        <td><strong>${a.ref_no}</strong><br><small>${new Date(a.created_at).toLocaleDateString('en-IN')}</small></td>
+        <td>${a.customer_name}<br><small>${a.phone}</small></td>
+        <td>${a.service_name}</td>
+        <td>Rs. ${a.charge}</td>
+        <td>
+          <select onchange="updateAppStatus('${a.id}', this.value)" style="padding:4px; font-size:0.8rem;">
+            <option value="Pending" ${a.status==='Pending'?'selected':''}>Pending</option>
+            <option value="Processing" ${a.status==='Processing'?'selected':''}>Processing</option>
+            <option value="Completed" ${a.status==='Completed'?'selected':''}>Completed</option>
+          </select>
+        </td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-accent btn-sm" onclick="printReceipt('${a.id}')">PDF Bill</button>
+          <a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/91${a.phone}?text=${encodeURIComponent('ONESATHI Receipt\nRef: '+a.ref_no+'\nService: '+a.service_name+'\nCharge: Rs. '+a.charge+'\nStatus: '+a.status+'\nThank you!')}">WA</a>
+        </td>
+      </tr>
+    `).join('') || '<tr><td colspan="6">No applications yet.</td></tr>';
+  }
+
+  async function updateAppStatus(id, status) {
+    const { error } = await db.from('applications').update({ status }).eq('id', id);
+    if (error) showToast(error.message);
+    else showToast('Status updated to ' + status);
+  }
+
+  function printReceipt(id) {
+    const a = adminApps.find(x => x.id === id);
+    if (!a) return;
+    document.getElementById('receiptDetails').innerHTML = `
+      <p><strong>Receipt / Ref No:</strong> ${a.ref_no}</p>
+      <p><strong>Date:</strong> ${new Date(a.created_at).toLocaleString('en-IN')}</p>
+      <p><strong>Customer Name:</strong> ${a.customer_name}</p>
+      <p><strong>Mobile:</strong> ${a.phone}</p>
+      <p><strong>Service:</strong> ${a.service_name}</p>
+      <p><strong>Status:</strong> ${a.status}</p>
+      <p style="font-size:18px; margin-top:10px;"><strong>Total Charge: Rs. ${Number(a.charge).toFixed(2)}</strong></p>
+    `;
+    window.print();
+  }
+
+  async function loadAdminServices() {
+    const { data, error } = await db.from('services').select('*').order('created_at', { ascending: false });
+    if (error) { showToast(error.message); return; }
+    adminServices = data || [];
+    document.getElementById('adminSvcBody').innerHTML = adminServices.map(s => `
+      <tr>
+        <td><strong>${s.name}</strong><br><small>${s.docs_needed || ''}</small></td>
+        <td>${s.category || 'General'}</td>
+        <td>Rs. ${s.price}</td>
+        <td>${s.active ? 'Yes' : 'No'}</td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-light btn-sm" onclick="editService('${s.id}')">Edit</button>
+          <button class="btn btn-danger" onclick="deleteService('${s.id}')">Del</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function editService(id) {
+    const s = adminServices.find(x => x.id === id);
+    if (!s) return;
+    document.getElementById('svcId').value = s.id;
+    document.getElementById('svcName').value = s.name;
+    document.getElementById('svcCat').value = s.category || '';
+    document.getElementById('svcPrice').value = s.price;
+    document.getElementById('svcDocs').value = s.docs_needed || '';
+    document.getElementById('svcFormTitle').textContent = 'Edit Service';
+  }
+
+  function resetServiceForm() {
+    document.getElementById('svcId').value = '';
+    document.getElementById('serviceForm').reset();
+    document.getElementById('svcFormTitle').textContent = 'Add New Service';
+  }
+
+  async function saveService(e) {
+    e.preventDefault();
+    const id = document.getElementById('svcId').value;
+    const payload = {
+      name: document.getElementById('svcName').value.trim(),
+      category: document.getElementById('svcCat').value.trim() || 'General',
+      price: Number(document.getElementById('svcPrice').value),
+      docs_needed: document.getElementById('svcDocs').value.trim(),
+      active: true
+    };
+    let error;
+    if (id) ({ error } = await db.from('services').update(payload).eq('id', id));
+    else ({ error } = await db.from('services').insert([payload]));
+    if (error) showToast(error.message);
+    else {
+      showToast(id ? 'Service updated!' : 'Service added!');
+      resetServiceForm();
+      loadAdminServices();
+    }
+  }
+
+  async function deleteService(id) {
+    if (!confirm('Delete this service?')) return;
+    const { error } = await db.from('services').delete().eq('id', id);
+    if (error) showToast(error.message);
+    else {
+      showToast('Service deleted');
+      loadAdminServices();
+    }
+  }
+
+  loadPublicServices();
+  checkSession();
+</script>
+</body>
+</html>
