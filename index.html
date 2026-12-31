@@ -78,15 +78,24 @@
     input, select, textarea {
       width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem;
     }
+    .file-box {
+      background: #f8fafc; border: 1px dashed #94a3b8; padding: 10px;
+      border-radius: 8px; margin-top: 6px;
+    }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
     th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: left; }
     th { background: #f8fafc; color: var(--muted); }
+    .doc-link {
+      display: inline-block; background: #e0f2fe; color: var(--primary);
+      padding: 3px 8px; border-radius: 6px; font-size: 0.76rem; font-weight: 600;
+      text-decoration: none; margin: 2px 2px 0 0;
+    }
     .modal-bg {
       position: fixed; inset: 0; background: rgba(0,0,0,0.5);
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
-    .modal { background: #fff; border-radius: var(--radius); width: 100%; max-width: 440px; padding: 20px; max-height: 90vh; overflow-y: auto; }
+    .modal { background: #fff; border-radius: var(--radius); width: 100%; max-width: 460px; padding: 20px; max-height: 92vh; overflow-y: auto; }
     .wa-float {
       position: fixed; bottom: 18px; right: 18px; background: var(--whatsapp); color: #fff;
       padding: 12px 18px; border-radius: 99px; font-weight: 700; text-decoration: none;
@@ -143,7 +152,7 @@
       </div>
 
       <div class="tabs">
-        <button id="tabApps" class="tab active" onclick="switchTab('apps')">Applications / Bills</button>
+        <button id="tabApps" class="tab active" onclick="switchTab('apps')">Applications / Docs / Bills</button>
         <button id="tabServices" class="tab" onclick="switchTab('services')">Manage Services & Rates</button>
       </div>
 
@@ -155,6 +164,7 @@
                 <th>Ref / Date</th>
                 <th>Customer</th>
                 <th>Service</th>
+                <th>Documents</th>
                 <th>Charge</th>
                 <th>Status</th>
                 <th>Action</th>
@@ -184,7 +194,7 @@
             </div>
           </div>
           <label>Documents Needed</label>
-          <input id="svcDocs" placeholder="e.g. Aadhaar Card, 2 Photos" />
+          <input id="svcDocs" placeholder="e.g. Aadhaar Card, Birth Certificate" />
           <div style="margin-top:12px; display:flex; gap:8px;">
             <button type="submit" class="btn btn-primary">Save Service</button>
             <button type="button" class="btn btn-light" onclick="resetServiceForm()">Clear</button>
@@ -219,6 +229,7 @@
   <p style="text-align:center; font-size:12px;">Thank you for choosing ONESATHI!</p>
 </div>
 
+<!-- APPLY MODAL WITH DOCUMENT UPLOAD -->
 <div id="applyModal" class="modal-bg hidden">
   <div class="modal">
     <h3 id="applyTitle" style="color:var(--primary); margin-bottom:4px;">Apply Service</h3>
@@ -231,10 +242,19 @@
       <input id="custName" required placeholder="Enter your full name" />
       <label>Mobile / WhatsApp Number *</label>
       <input id="custPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" />
+
+      <div class="file-box">
+        <label style="margin-top:0;">Upload Aadhaar Card (Photo / PDF)</label>
+        <input id="docAadhaar" type="file" accept="image/*,.pdf" />
+        <label>Upload Birth Certificate (Photo / PDF)</label>
+        <input id="docBirthCert" type="file" accept="image/*,.pdf" />
+        <small style="color:var(--muted); display:block; margin-top:4px;">Max 5 MB per file (JPG, PNG, PDF).</small>
+      </div>
+
       <label>Extra Details (Optional)</label>
       <textarea id="custNotes" rows="2" placeholder="Any notes or preferred time..."></textarea>
       <div style="display:flex; gap:8px; margin-top:14px;">
-        <button type="submit" class="btn btn-primary" style="flex:1; justify-content:center;">Submit Application</button>
+        <button id="submitAppBtn" type="submit" class="btn btn-primary" style="flex:1; justify-content:center;">Submit Application</button>
         <button type="button" class="btn btn-light" onclick="closeApplyModal()">Cancel</button>
       </div>
     </form>
@@ -291,7 +311,7 @@
     const grid = document.getElementById('serviceGrid');
     const { data, error } = await db.from('services').select('*').eq('active', true).order('created_at', { ascending: false });
     if (error) {
-      grid.innerHTML = `<p style="color:#dc2626;">Could not load services. Check SUPABASE_URL and SUPABASE_KEY.</p>`;
+      grid.innerHTML = `<p style="color:#dc2626;">Could not load services. Check Supabase setup.</p>`;
       return;
     }
     publicServices = data || [];
@@ -339,30 +359,62 @@
     document.getElementById('applyModal').classList.add('hidden');
   }
 
+  async function uploadDocFile(file, refNo, label) {
+    if (!file) return '';
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error(`${label} file is larger than 5 MB.`);
+    }
+    const ext = file.name.split('.').pop();
+    const filePath = `${refNo}/${label}-${Date.now()}.${ext}`;
+    const { error } = await db.storage.from('documents').upload(filePath, file);
+    if (error) throw error;
+    const { data } = db.storage.from('documents').getPublicUrl(filePath);
+    return data.publicUrl;
+  }
+
   async function submitApplication(e) {
     e.preventDefault();
-    const ref_no = 'OS-' + Date.now().toString().slice(-6);
-    const payload = {
-      ref_no,
-      service_id: document.getElementById('appSvcId').value,
-      service_name: document.getElementById('appSvcName').value,
-      charge: Number(document.getElementById('appCharge').value),
-      customer_name: document.getElementById('custName').value.trim(),
-      phone: document.getElementById('custPhone').value.trim(),
-      notes: document.getElementById('custNotes').value.trim(),
-      status: 'Pending'
-    };
-    const { error } = await db.from('applications').insert([payload]);
-    if (error) {
-      showToast('Error: ' + error.message);
-      return;
-    }
-    closeApplyModal();
-    e.target.reset();
-    showToast(`Submitted! Ref ID: ${ref_no}`);
-    const waText = `New Application on ONESATHI\nRef: ${ref_no}\nService: ${payload.service_name}\nCharge: Rs. ${payload.charge}\nName: ${payload.customer_name}\nPhone: ${payload.phone}\nNotes: ${payload.notes}`;
-    if (confirm(`Application Submitted!\nRef ID: ${ref_no}\n\nSend confirmation on WhatsApp?`)) {
-      window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waText)}`, '_blank');
+    const btn = document.getElementById('submitAppBtn');
+    btn.disabled = true;
+    btn.textContent = 'Uploading & Submitting...';
+
+    try {
+      const ref_no = 'OS-' + Date.now().toString().slice(-6);
+      const aadhaarFile = document.getElementById('docAadhaar').files[0];
+      const birthFile = document.getElementById('docBirthCert').files[0];
+
+      const aadhaar_url = await uploadDocFile(aadhaarFile, ref_no, 'aadhaar');
+      const birth_cert_url = await uploadDocFile(birthFile, ref_no, 'birth-cert');
+
+      const payload = {
+        ref_no,
+        service_id: document.getElementById('appSvcId').value,
+        service_name: document.getElementById('appSvcName').value,
+        charge: Number(document.getElementById('appCharge').value),
+        customer_name: document.getElementById('custName').value.trim(),
+        phone: document.getElementById('custPhone').value.trim(),
+        notes: document.getElementById('custNotes').value.trim(),
+        aadhaar_url,
+        birth_cert_url,
+        status: 'Pending'
+      };
+
+      const { error } = await db.from('applications').insert([payload]);
+      if (error) throw error;
+
+      closeApplyModal();
+      e.target.reset();
+      showToast(`Submitted! Ref ID: ${ref_no}`);
+
+      const waText = `New Application on ONESATHI\nRef: ${ref_no}\nService: ${payload.service_name}\nCharge: Rs. ${payload.charge}\nName: ${payload.customer_name}\nPhone: ${payload.phone}\nDocs Uploaded: ${(aadhaar_url?'Aadhaar ':'')}${(birth_cert_url?'BirthCert':'') || 'None'}`;
+      if (confirm(`Application Submitted!\nRef ID: ${ref_no}\n\nSend confirmation on WhatsApp?`)) {
+        window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waText)}`, '_blank');
+      }
+    } catch (err) {
+      showToast('Error: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Submit Application';
     }
   }
 
@@ -429,11 +481,18 @@
     const { data, error } = await db.from('applications').select('*').order('created_at', { ascending: false });
     if (error) { showToast(error.message); return; }
     adminApps = data || [];
-    document.getElementById('appsBody').innerHTML = adminApps.map(a => `
+    document.getElementById('appsBody').innerHTML = adminApps.map(a => {
+      const docsHtml = `
+        ${a.aadhaar_url ? `<a class="doc-link" href="${a.aadhaar_url}" target="_blank">Aadhaar</a>` : ''}
+        ${a.birth_cert_url ? `<a class="doc-link" href="${a.birth_cert_url}" target="_blank">Birth Cert</a>` : ''}
+        ${(!a.aadhaar_url && !a.birth_cert_url) ? '<small style="color:#94a3b8;">None</small>' : ''}
+      `;
+      return `
       <tr>
         <td><strong>${a.ref_no}</strong><br><small>${new Date(a.created_at).toLocaleDateString('en-IN')}</small></td>
         <td>${a.customer_name}<br><small>${a.phone}</small></td>
         <td>${a.service_name}</td>
+        <td>${docsHtml}</td>
         <td>Rs. ${a.charge}</td>
         <td>
           <select onchange="updateAppStatus('${a.id}', this.value)" style="padding:4px; font-size:0.8rem;">
@@ -447,7 +506,7 @@
           <a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/91${a.phone}?text=${encodeURIComponent('ONESATHI Receipt\nRef: '+a.ref_no+'\nService: '+a.service_name+'\nCharge: Rs. '+a.charge+'\nStatus: '+a.status+'\nThank you!')}">WA</a>
         </td>
       </tr>
-    `).join('') || '<tr><td colspan="6">No applications yet.</td></tr>';
+    `}).join('') || '<tr><td colspan="7">No applications yet.</td></tr>';
   }
 
   async function updateAppStatus(id, status) {
