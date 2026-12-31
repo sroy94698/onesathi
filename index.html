@@ -3,18 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f4c81" />
+  <meta name="theme-color" content="#0f6b47" />
   <title>ONESATHI – India's All-in-One Service Platform</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon-192.png" type="image/png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --primary: #0f4c81;
-      --primary-dark: #0a355c;
-      --accent: #f97316;
+      --green: #0f6b47;
+      --green-dark: #0a4f34;
+      --navy: #0c3b60;
+      --yellow: #ffd21f;
+      --yellow-dark: #f0bc00;
+      --orange: #f97316;
       --whatsapp: #16a34a;
-      --bg: #f4f7fb;
+      --bg: #f8fafc;
       --card: #ffffff;
       --text: #1e293b;
       --muted: #64748b;
@@ -23,103 +26,143 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 80px; }
+
+    /* NAVBAR (Sahaj Style White Header + Yellow Brand Badge) */
     header {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: #fff; padding: 16px; position: sticky; top: 0; z-index: 50;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+      background: #fff; border-bottom: 2px solid #f1f5f9;
+      position: sticky; top: 0; z-index: 50;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
     }
-    .nav { max-width: 960px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .brand h1 { font-size: 1.3rem; letter-spacing: 0.5px; }
-    .brand p { font-size: 0.72rem; opacity: 0.9; }
+    .nav { max-width: 1080px; margin: 0 auto; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand-badge {
+      background: var(--yellow); color: #b91c1c; padding: 6px 14px; border-radius: 10px;
+      font-weight: 900; font-size: 1.15rem; letter-spacing: 0.5px; display: inline-block;
+      box-shadow: 0 2px 6px rgba(240,188,0,0.35);
+    }
+    .brand-sub { font-size: 0.7rem; color: var(--navy); font-weight: 700; display: block; margin-top: 2px; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
     .btn {
-      border: none; border-radius: 10px; padding: 9px 14px; font-weight: 600;
+      border: none; border-radius: 10px; padding: 9px 15px; font-weight: 700;
       cursor: pointer; font-size: 0.88rem; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
     }
-    .btn-light { background: #fff; color: var(--primary); }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-accent { background: var(--accent); color: #fff; }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-yellow { background: var(--yellow); color: #0f172a; }
+    .btn-orange { background: var(--orange); color: #fff; }
     .btn-wa { background: var(--whatsapp); color: #fff; }
+    .btn-light { background: #fff; color: var(--navy); border: 1px solid var(--border); }
     .btn-danger { background: #dc2626; color: #fff; padding: 6px 10px; font-size: 0.8rem; }
-    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
-    .container { max-width: 960px; margin: 0 auto; padding: 16px; }
-    .hero {
-      background: #fff; border-radius: var(--radius); padding: 18px;
-      border: 1px solid var(--border); margin-bottom: 16px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+
+    /* HERO SECTION (Geometric Light BG + Emerald & Navy Bold Title) */
+    .hero-wrap {
+      background:
+        radial-gradient(circle at 90% 20%, rgba(255,210,31,0.18), transparent 45%),
+        radial-gradient(circle at 10% 80%, rgba(15,107,71,0.12), transparent 40%),
+        linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 16px 32px;
     }
-    .hero h2 { font-size: 1.15rem; color: var(--primary); }
-    .hero p { font-size: 0.85rem; color: var(--muted); }
+    .hero-inner {
+      max-width: 1080px; margin: 0 auto;
+      display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 24px; align-items: center;
+    }
+    @media (max-width: 768px) { .hero-inner { grid-template-columns: 1fr; } }
+    .hero-title-green { font-size: 2rem; font-weight: 900; color: var(--green); line-height: 1.15; }
+    .hero-title-navy { font-size: 2rem; font-weight: 900; color: var(--navy); line-height: 1.15; margin-bottom: 10px; }
+    .hero-desc { font-size: 0.96rem; color: #334155; margin-bottom: 14px; max-width: 520px; }
+    .feature-list { list-style: none; display: grid; gap: 8px; margin-bottom: 18px; }
+    .feature-list li { display: flex; align-items: center; gap: 10px; font-size: 0.92rem; font-weight: 600; color: #1e293b; }
+    .feat-icon {
+      width: 28px; height: 28px; border-radius: 50%; background: var(--green); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem; flex-shrink: 0;
+    }
+    .hero-card {
+      background: #fff; border-radius: 16px; padding: 18px;
+      border: 2px solid var(--yellow); box-shadow: 0 10px 25px rgba(12,59,96,0.08);
+    }
+    .hero-card h3 { color: var(--navy); font-size: 1.05rem; margin-bottom: 6px; }
+    .hero-card p { font-size: 0.84rem; color: var(--muted); margin-bottom: 10px; }
+
+    /* YELLOW DIVIDER BANNER ("Our Services") */
+    .yellow-banner {
+      background: var(--yellow); color: var(--navy); text-align: center;
+      padding: 14px 16px; font-size: 1.3rem; font-weight: 900; letter-spacing: 0.3px;
+      border-top: 2px solid var(--yellow-dark); border-bottom: 2px solid var(--yellow-dark);
+    }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 20px 16px; }
+
+    /* LOAN BANNER */
     .loan-banner {
       background: linear-gradient(135deg, #f97316, #ea580c);
-      color: #fff; border-radius: var(--radius); padding: 16px 18px;
-      margin-bottom: 16px; display: flex; flex-wrap: wrap;
+      color: #fff; border-radius: var(--radius); padding: 16px 20px;
+      margin-bottom: 18px; display: flex; flex-wrap: wrap;
       justify-content: space-between; align-items: center; gap: 12px;
-      box-shadow: 0 3px 10px rgba(249,115,22,0.28);
+      box-shadow: 0 4px 14px rgba(249,115,22,0.28);
     }
-    .loan-banner h3 { font-size: 1.08rem; margin-bottom: 2px; }
-    .loan-banner p { font-size: 0.82rem; opacity: 0.95; }
-    .track-box {
-      background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 16px; margin-bottom: 16px;
+    .loan-banner h3 { font-size: 1.1rem; margin-bottom: 2px; }
+    .loan-banner p { font-size: 0.84rem; opacity: 0.95; }
+
+    .search-bar {
+      width: 100%; padding: 12px 16px; border: 2px solid var(--border);
+      border-radius: 12px; font-size: 0.96rem; margin-bottom: 16px; outline: none; background: #fff;
     }
-    .track-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .track-row input { flex: 1; min-width: 180px; }
-    .status-pill {
-      display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 0.8rem; font-weight: 700;
+    .search-bar:focus { border-color: var(--green); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-top: 4px solid var(--green);
+      border-radius: var(--radius); padding: 16px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: 0.2s;
     }
+    .card:hover { box-shadow: 0 6px 18px rgba(12,59,96,0.1); transform: translateY(-2px); }
+    .badge {
+      display: inline-block; background: #fef9c3; color: #854d0e;
+      font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 99px; width: fit-content;
+    }
+    .price { font-size: 1.25rem; font-weight: 900; color: var(--green); }
+    .docs { font-size: 0.82rem; color: var(--muted); }
+    .card-actions { display: flex; gap: 8px; margin-top: 6px; }
+
+    .status-pill { display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; }
     .st-Pending { background: #fef3c7; color: #92400e; }
     .st-Processing { background: #dbeafe; color: #1e40af; }
     .st-Completed { background: #dcfce7; color: #166534; }
-    .search-bar {
-      width: 100%; padding: 11px 14px; border: 1px solid var(--border);
-      border-radius: 10px; font-size: 0.95rem; margin-bottom: 14px; outline: none;
-    }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
-    }
-    .badge {
-      display: inline-block; background: #e0f2fe; color: var(--primary);
-      font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 99px; width: fit-content;
-    }
-    .price { font-size: 1.2rem; font-weight: 800; color: #0f766e; }
-    .docs { font-size: 0.8rem; color: var(--muted); }
-    .card-actions { display: flex; gap: 8px; margin-top: 6px; }
+
     .hidden { display: none !important; }
     .panel {
       background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 18px; margin-bottom: 16px;
+      padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
     }
     .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-    .tab { background: #e2e8f0; color: var(--text); border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-    .tab.active { background: var(--primary); color: #fff; }
-    label { display: block; font-size: 0.85rem; font-weight: 600; margin: 10px 0 4px; }
+    .tab { background: #e2e8f0; color: var(--text); border: none; padding: 9px 15px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .tab.active { background: var(--navy); color: #fff; }
+    label { display: block; font-size: 0.85rem; font-weight: 700; margin: 10px 0 4px; color: var(--navy); }
     input, select, textarea {
       width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem;
     }
-    .file-box {
-      background: #f8fafc; border: 1px dashed #94a3b8; padding: 10px;
-      border-radius: 8px; margin-top: 6px;
-    }
+    .file-box { background: #f0fdf4; border: 1px dashed #16a34a; padding: 10px; border-radius: 10px; margin-top: 8px; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
     th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: left; }
-    th { background: #f8fafc; color: var(--muted); }
+    th { background: #f1f5f9; color: var(--navy); }
     .doc-link {
-      display: inline-block; background: #e0f2fe; color: var(--primary);
-      padding: 3px 8px; border-radius: 6px; font-size: 0.76rem; font-weight: 600;
+      display: inline-block; background: #e0f2fe; color: var(--navy);
+      padding: 3px 8px; border-radius: 6px; font-size: 0.76rem; font-weight: 700;
       text-decoration: none; margin: 2px 2px 0 0;
     }
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
     .modal { background: #fff; border-radius: var(--radius); width: 100%; max-width: 460px; padding: 20px; max-height: 92vh; overflow-y: auto; }
     .wa-float {
       position: fixed; bottom: 18px; right: 18px; background: var(--whatsapp); color: #fff;
-      padding: 12px 18px; border-radius: 99px; font-weight: 700; text-decoration: none;
+      padding: 12px 18px; border-radius: 99px; font-weight: 800; text-decoration: none;
       box-shadow: 0 4px 14px rgba(22,163,74,0.4); z-index: 90;
     }
     .toast {
@@ -127,7 +170,7 @@
       background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px;
       font-size: 0.88rem; z-index: 200;
     }
-    footer { text-align: center; font-size: 0.8rem; color: var(--muted); padding: 20px 10px; }
+    footer { text-align: center; font-size: 0.82rem; color: var(--muted); padding: 20px 10px; border-top: 1px solid var(--border); background: #fff; margin-top: 20px; }
     @media print {
       header, .wa-float, #publicView, #adminView, footer, .no-print { display: none !important; }
       #receiptPrintArea { display: block !important; }
@@ -138,58 +181,76 @@
 
 <header>
   <div class="nav">
-    <div class="brand">
-      <h1>ONESATHI</h1>
-      <p>India's All-in-One Service Platform</p>
-    </div>
     <div>
-      <button id="authBtn" class="btn btn-light" onclick="toggleAdminModal()">Admin Login</button>
+      <span class="brand-badge">ONESATHI</span>
+      <span class="brand-sub">Sonapur Bus Stand, West Bengal</span>
+    </div>
+    <div class="nav-actions">
+      <a class="btn btn-wa btn-sm" href="https://wa.me/918617531759?text=Hello%20ONESATHI,%20I%20need%20help%20with%20a%20service." target="_blank">WhatsApp: 8617531759</a>
+      <button id="authBtn" class="btn btn-navy btn-sm" onclick="toggleAdminModal()">Admin Login</button>
       <button id="logoutBtn" class="btn btn-danger hidden" onclick="logoutAdmin()">Logout</button>
     </div>
   </div>
 </header>
 
-<div class="container">
-  <div id="publicView">
-    <div class="hero">
+<div id="publicView">
+  <!-- COLORFUL HERO SECTION -->
+  <section class="hero-wrap">
+    <div class="hero-inner">
       <div>
-        <h2>Sonapur Bus Stand, West Bengal</h2>
-        <p>Fast, trusted online forms, banking/CSP, PAN, bill pay & local services.</p>
+        <div class="hero-title-green">Trusted Digital Services.</div>
+        <div class="hero-title-navy">Fast & Easy at Your Doorstep.</div>
+        <p class="hero-desc">
+          PAN Card, Aadhaar, Birth Certificate, Online Forms, Banking/CSP & Instant Loan support at <strong>ONESATHI Kendra, Sonapur Bus Stand</strong>.
+        </p>
+        <ul class="feature-list">
+          <li><span class="feat-icon">✓</span> Fast Online Form Fill-up & Printing</li>
+          <li><span class="feat-icon">✓</span> Direct Photo & Document Upload</li>
+          <li><span class="feat-icon">✓</span> Live Application Status Tracking</li>
+          <li><span class="feat-icon">✓</span> Instant WhatsApp Helpdesk Support</li>
+        </ul>
+        <a href="#servicesAnchor" class="btn btn-green">Explore Services Today →</a>
       </div>
-      <a class="btn btn-wa" href="https://wa.me/918617531759?text=Hello%20ONESATHI,%20I%20need%20help%20with%20a%20service." target="_blank">
-        WhatsApp: 8617531759
-      </a>
-    </div>
 
+      <!-- TRACKING BOX INSIDE HERO CARD -->
+      <div class="hero-card">
+        <h3>Track Your Application</h3>
+        <p>Enter your Ref ID (e.g. OS-123456) to check live status.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input id="trackRefInput" type="text" placeholder="Enter Ref ID (OS-...)" style="flex:1; min-width:160px;" />
+          <button class="btn btn-yellow" onclick="trackApplication()">Check</button>
+        </div>
+        <div id="trackResult" class="hidden" style="margin-top:10px; padding:10px; background:#f8fafc; border-radius:8px; font-size:0.86rem; border:1px solid var(--border);"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- YELLOW DIVIDER BANNER -->
+  <div id="servicesAnchor" class="yellow-banner">Our Services</div>
+
+  <div class="container">
     <!-- DYNAMIC INSTANT LOAN BANNER (ADMIN THIKE LINK CHANGE HOBE) -->
     <div id="loanBanner" class="loan-banner hidden">
       <div>
         <h3>Instant Loan Apply</h3>
         <p>Quick personal & business loan options. Apply online in minutes.</p>
       </div>
-      <a id="instantLoanBtn" class="btn btn-light" style="color:#ea580c; font-weight:700;" href="#" target="_blank" rel="noopener noreferrer">
+      <a id="instantLoanBtn" class="btn btn-light" style="color:#ea580c; font-weight:800;" href="#" target="_blank" rel="noopener noreferrer">
         Apply Instant Loan →
       </a>
-    </div>
-
-    <!-- CUSTOMER TRACKING BOX -->
-    <div class="track-box">
-      <strong style="color:var(--primary);">Track Your Application Status</strong>
-      <div class="track-row">
-        <input id="trackRefInput" type="text" placeholder="Enter Ref ID (e.g. OS-123456)" />
-        <button class="btn btn-primary" onclick="trackApplication()">Check Status</button>
-      </div>
-      <div id="trackResult" class="hidden" style="margin-top:10px; padding:10px; background:#f8fafc; border-radius:8px; font-size:0.88rem;"></div>
     </div>
 
     <input id="searchInput" class="search-bar" type="text" placeholder="Search service (e.g. PAN, CSP, Form, Bill)..." oninput="renderServices()" />
     <div id="serviceGrid" class="grid">Loading services...</div>
   </div>
+</div>
 
+<!-- ADMIN VIEW -->
+<div class="container">
   <div id="adminView" class="hidden">
     <div class="panel">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-        <h2>Admin Dashboard</h2>
+        <h2 style="color:var(--navy);">Admin Dashboard</h2>
         <button class="btn btn-light btn-sm" onclick="showPublic()">Back to Website</button>
       </div>
 
@@ -221,17 +282,17 @@
         <!-- ADMIN LOAN LINK SETTING -->
         <form onsubmit="saveLoanUrl(event)" style="background:#fff7ed; border:1px solid #fdba74; padding:14px; border-radius:10px; margin-bottom:16px;">
           <h3 style="color:#c2410c; margin-bottom:6px;">Instant Loan Link Settings</h3>
-          <label style="margin-top:0;">Loan Website Link (https://...)</label>
+          <label style="margin-top:0; color:#9a3412;">Loan Website Link (https://...)</label>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <input id="adminLoanUrl" type="url" placeholder="https://example.com/loan-apply" style="flex:1; min-width:220px;" />
-            <button type="submit" class="btn btn-accent">Save Loan Link</button>
+            <button type="submit" class="btn btn-orange">Save Loan Link</button>
           </div>
           <small style="color:#9a3412; display:block; margin-top:4px;">Ekhane link save korlei customer website-er "Instant Loan Apply" button oi link-e chole jabe.</small>
         </form>
 
         <form id="serviceForm" onsubmit="saveService(event)" style="background:#f8fafc; padding:14px; border-radius:10px; margin-bottom:16px;">
           <input type="hidden" id="svcId" />
-          <h3 id="svcFormTitle" style="margin-bottom:8px;">Add New Service</h3>
+          <h3 id="svcFormTitle" style="margin-bottom:8px; color:var(--navy);">Add New Service</h3>
           <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap:10px;">
             <div>
               <label>Service Name *</label>
@@ -249,7 +310,7 @@
           <label>Documents Needed</label>
           <input id="svcDocs" placeholder="e.g. Aadhaar Card, Birth Certificate" />
           <div style="margin-top:12px; display:flex; gap:8px;">
-            <button type="submit" class="btn btn-primary">Save Service</button>
+            <button type="submit" class="btn btn-green">Save Service</button>
             <button type="button" class="btn btn-light" onclick="resetServiceForm()">Clear</button>
           </div>
         </form>
@@ -273,6 +334,7 @@
   </div>
 </div>
 
+<!-- PRINT RECEIPT -->
 <div id="receiptPrintArea" style="display:none; max-width:600px; margin:20px auto; padding:24px; border:1px solid #000; font-family:sans-serif;">
   <h2 style="text-align:center; margin-bottom:4px;">ONESATHI</h2>
   <p style="text-align:center; font-size:12px; margin-bottom:16px;">Sonapur Bus Stand, West Bengal | Helpdesk/WhatsApp: 8617531759</p>
@@ -285,7 +347,7 @@
 <!-- APPLY MODAL WITH PHOTO & DOCUMENT UPLOAD -->
 <div id="applyModal" class="modal-bg hidden">
   <div class="modal">
-    <h3 id="applyTitle" style="color:var(--primary); margin-bottom:4px;">Apply Service</h3>
+    <h3 id="applyTitle" style="color:var(--green); margin-bottom:4px;">Apply Service</h3>
     <p id="applyMeta" style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;"></p>
     <form onsubmit="submitApplication(event)">
       <input type="hidden" id="appSvcId" />
@@ -297,11 +359,11 @@
       <input id="custPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" />
 
       <div class="file-box">
-        <label style="margin-top:0;">Upload Passport Size Photo (JPG / PNG)</label>
+        <label style="margin-top:0; color:var(--green);">Upload Passport Size Photo (JPG / PNG)</label>
         <input id="docPhoto" type="file" accept="image/*" />
-        <label>Upload Aadhaar Card (Photo / PDF)</label>
+        <label style="color:var(--green);">Upload Aadhaar Card (Photo / PDF)</label>
         <input id="docAadhaar" type="file" accept="image/*,.pdf" />
-        <label>Upload Birth Certificate (Photo / PDF)</label>
+        <label style="color:var(--green);">Upload Birth Certificate (Photo / PDF)</label>
         <input id="docBirthCert" type="file" accept="image/*,.pdf" />
         <small style="color:var(--muted); display:block; margin-top:4px;">Max 5 MB per file (JPG, PNG, PDF).</small>
       </div>
@@ -309,23 +371,24 @@
       <label>Extra Details (Optional)</label>
       <textarea id="custNotes" rows="2" placeholder="Any notes or preferred time..."></textarea>
       <div style="display:flex; gap:8px; margin-top:14px;">
-        <button id="submitAppBtn" type="submit" class="btn btn-primary" style="flex:1; justify-content:center;">Submit Application</button>
+        <button id="submitAppBtn" type="submit" class="btn btn-green" style="flex:1; justify-content:center;">Submit Application</button>
         <button type="button" class="btn btn-light" onclick="closeApplyModal()">Cancel</button>
       </div>
     </form>
   </div>
 </div>
 
+<!-- ADMIN LOGIN MODAL -->
 <div id="loginModal" class="modal-bg hidden">
   <div class="modal">
-    <h3 style="color:var(--primary); margin-bottom:10px;">Admin Panel Login</h3>
+    <h3 style="color:var(--navy); margin-bottom:10px;">Admin Panel Login</h3>
     <form onsubmit="loginAdmin(event)">
       <label>Admin Email</label>
       <input id="loginEmail" type="email" required placeholder="admin@email.com" />
       <label>Password</label>
       <input id="loginPass" type="password" required placeholder="Password" />
       <div style="display:flex; gap:8px; margin-top:14px;">
-        <button type="submit" class="btn btn-primary" style="flex:1; justify-content:center;">Login</button>
+        <button type="submit" class="btn btn-navy" style="flex:1; justify-content:center;">Login</button>
         <button type="button" class="btn btn-light" onclick="document.getElementById('loginModal').classList.add('hidden')">Close</button>
       </div>
     </form>
@@ -455,12 +518,12 @@
       <div class="card">
         <div>
           <span class="badge">${s.category || 'General'}</span>
-          <h3 style="margin-top:8px; font-size:1.02rem;">${s.name}</h3>
+          <h3 style="margin-top:8px; font-size:1.05rem; color:var(--navy);">${s.name}</h3>
           <div class="price">Rs. ${Number(s.price).toFixed(0)}</div>
           <p class="docs">Docs: ${s.docs_needed || 'Contact helpdesk'}</p>
         </div>
         <div class="card-actions">
-          <button class="btn btn-primary btn-sm" style="flex:1; justify-content:center;" onclick='openApply("${s.id}")'>Apply Now</button>
+          <button class="btn btn-green btn-sm" style="flex:1; justify-content:center;" onclick='openApply("${s.id}")'>Apply Now</button>
           <a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('Hello ONESATHI, I want to apply for: ' + s.name + ' (Rs. ' + s.price + ')')}">WhatsApp</a>
         </div>
       </div>
@@ -632,7 +695,7 @@
           </select>
         </td>
         <td style="white-space:nowrap;">
-          <button class="btn btn-accent btn-sm" onclick="printReceipt('${a.id}')">PDF Bill</button>
+          <button class="btn btn-orange btn-sm" onclick="printReceipt('${a.id}')">PDF Bill</button>
           <a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/91${a.phone}?text=${encodeURIComponent('ONESATHI Receipt\nRef: '+a.ref_no+'\nService: '+a.service_name+'\nCharge: Rs. '+a.charge+'\nStatus: '+a.status+'\nThank you!')}">WA</a>
           <button class="btn btn-danger" onclick="deleteApplication('${a.id}', '${a.ref_no}')">Del</button>
         </td>
