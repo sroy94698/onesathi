@@ -49,6 +49,18 @@
     }
     .hero h2 { font-size: 1.15rem; color: var(--primary); }
     .hero p { font-size: 0.85rem; color: var(--muted); }
+    .track-box {
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; margin-bottom: 16px;
+    }
+    .track-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .track-row input { flex: 1; min-width: 180px; }
+    .status-pill {
+      display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 0.8rem; font-weight: 700;
+    }
+    .st-Pending { background: #fef3c7; color: #92400e; }
+    .st-Processing { background: #dbeafe; color: #1e40af; }
+    .st-Completed { background: #dcfce7; color: #166534; }
     .search-bar {
       width: 100%; padding: 11px 14px; border: 1px solid var(--border);
       border-radius: 10px; font-size: 0.95rem; margin-bottom: 14px; outline: none;
@@ -138,6 +150,16 @@
       <a class="btn btn-wa" href="https://wa.me/918617531759?text=Hello%20ONESATHI,%20I%20need%20help%20with%20a%20service." target="_blank">
         WhatsApp: 8617531759
       </a>
+    </div>
+
+    <!-- TRACK APPLICATION BOX -->
+    <div class="track-box">
+      <strong style="color:var(--primary);">Track Your Application Status</strong>
+      <div class="track-row">
+        <input id="trackRefInput" type="text" placeholder="Enter Ref ID (e.g. OS-123456)" />
+        <button class="btn btn-primary" onclick="trackApplication()">Check Status</button>
+      </div>
+      <div id="trackResult" class="hidden" style="margin-top:10px; padding:10px; background:#f8fafc; border-radius:8px; font-size:0.88rem;"></div>
     </div>
 
     <input id="searchInput" class="search-bar" type="text" placeholder="Search service (e.g. PAN, CSP, Form, Bill)..." oninput="renderServices()" />
@@ -307,297 +329,7 @@
     setTimeout(() => t.classList.add('hidden'), 3200);
   }
 
-  async function loadPublicServices() {
-    const grid = document.getElementById('serviceGrid');
-    const { data, error } = await db.from('services').select('*').eq('active', true).order('created_at', { ascending: false });
-    if (error) {
-      grid.innerHTML = `<p style="color:#dc2626;">Could not load services. Check Supabase setup.</p>`;
-      return;
-    }
-    publicServices = data || [];
-    renderServices();
-  }
-
-  function renderServices() {
-    const q = document.getElementById('searchInput').value.toLowerCase();
-    const grid = document.getElementById('serviceGrid');
-    const filtered = publicServices.filter(s =>
-      s.name.toLowerCase().includes(q) || (s.category || '').toLowerCase().includes(q)
-    );
-    if (!filtered.length) {
-      grid.innerHTML = `<p style="color:var(--muted);">No services found.</p>`;
-      return;
-    }
-    grid.innerHTML = filtered.map(s => `
-      <div class="card">
-        <div>
-          <span class="badge">${s.category || 'General'}</span>
-          <h3 style="margin-top:8px; font-size:1.02rem;">${s.name}</h3>
-          <div class="price">Rs. ${Number(s.price).toFixed(0)}</div>
-          <p class="docs">Docs: ${s.docs_needed || 'Contact helpdesk'}</p>
-        </div>
-        <div class="card-actions">
-          <button class="btn btn-primary btn-sm" style="flex:1; justify-content:center;" onclick='openApply("${s.id}")'>Apply Now</button>
-          <a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('Hello ONESATHI, I want to apply for: ' + s.name + ' (Rs. ' + s.price + ')')}">WhatsApp</a>
-        </div>
-      </div>
-    `).join('');
-  }
-
-  function openApply(id) {
-    const s = publicServices.find(x => x.id === id);
-    if (!s) return;
-    document.getElementById('appSvcId').value = s.id;
-    document.getElementById('appSvcName').value = s.name;
-    document.getElementById('appCharge').value = s.price;
-    document.getElementById('applyTitle').textContent = s.name;
-    document.getElementById('applyMeta').textContent = `Charge: Rs. ${s.price} | Docs: ${s.docs_needed || 'As required'}`;
-    document.getElementById('applyModal').classList.remove('hidden');
-  }
-
-  function closeApplyModal() {
-    document.getElementById('applyModal').classList.add('hidden');
-  }
-
-  async function uploadDocFile(file, refNo, label) {
-    if (!file) return '';
-    if (file.size > 5 * 1024 * 1024) {
-      throw new Error(`${label} file is larger than 5 MB.`);
-    }
-    const ext = file.name.split('.').pop();
-    const filePath = `${refNo}/${label}-${Date.now()}.${ext}`;
-    const { error } = await db.storage.from('documents').upload(filePath, file);
-    if (error) throw error;
-    const { data } = db.storage.from('documents').getPublicUrl(filePath);
-    return data.publicUrl;
-  }
-
-  async function submitApplication(e) {
-    e.preventDefault();
-    const btn = document.getElementById('submitAppBtn');
-    btn.disabled = true;
-    btn.textContent = 'Uploading & Submitting...';
-
-    try {
-      const ref_no = 'OS-' + Date.now().toString().slice(-6);
-      const aadhaarFile = document.getElementById('docAadhaar').files[0];
-      const birthFile = document.getElementById('docBirthCert').files[0];
-
-      const aadhaar_url = await uploadDocFile(aadhaarFile, ref_no, 'aadhaar');
-      const birth_cert_url = await uploadDocFile(birthFile, ref_no, 'birth-cert');
-
-      const payload = {
-        ref_no,
-        service_id: document.getElementById('appSvcId').value,
-        service_name: document.getElementById('appSvcName').value,
-        charge: Number(document.getElementById('appCharge').value),
-        customer_name: document.getElementById('custName').value.trim(),
-        phone: document.getElementById('custPhone').value.trim(),
-        notes: document.getElementById('custNotes').value.trim(),
-        aadhaar_url,
-        birth_cert_url,
-        status: 'Pending'
-      };
-
-      const { error } = await db.from('applications').insert([payload]);
-      if (error) throw error;
-
-      closeApplyModal();
-      e.target.reset();
-      showToast(`Submitted! Ref ID: ${ref_no}`);
-
-      const waText = `New Application on ONESATHI\nRef: ${ref_no}\nService: ${payload.service_name}\nCharge: Rs. ${payload.charge}\nName: ${payload.customer_name}\nPhone: ${payload.phone}\nDocs Uploaded: ${(aadhaar_url?'Aadhaar ':'')}${(birth_cert_url?'BirthCert':'') || 'None'}`;
-      if (confirm(`Application Submitted!\nRef ID: ${ref_no}\n\nSend confirmation on WhatsApp?`)) {
-        window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waText)}`, '_blank');
-      }
-    } catch (err) {
-      showToast('Error: ' + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Submit Application';
-    }
-  }
-
-  async function checkSession() {
-    const { data: { session } } = await db.auth.getSession();
-    if (session) {
-      document.getElementById('authBtn').textContent = 'Admin Panel';
-      document.getElementById('logoutBtn').classList.remove('hidden');
-    } else {
-      document.getElementById('authBtn').textContent = 'Admin Login';
-      document.getElementById('logoutBtn').classList.add('hidden');
-    }
-  }
-
-  async function toggleAdminModal() {
-    const { data: { session } } = await db.auth.getSession();
-    if (session) showAdmin();
-    else document.getElementById('loginModal').classList.remove('hidden');
-  }
-
-  async function loginAdmin(e) {
-    e.preventDefault();
-    const email = document.getElementById('loginEmail').value.trim();
-    const password = document.getElementById('loginPass').value;
-    const { error } = await db.auth.signInWithPassword({ email, password });
-    if (error) {
-      showToast('Login failed: ' + error.message);
-      return;
-    }
-    document.getElementById('loginModal').classList.add('hidden');
-    e.target.reset();
-    await checkSession();
-    showAdmin();
-  }
-
-  async function logoutAdmin() {
-    await db.auth.signOut();
-    await checkSession();
-    showPublic();
-    showToast('Logged out');
-  }
-
-  function showAdmin() {
-    document.getElementById('publicView').classList.add('hidden');
-    document.getElementById('adminView').classList.remove('hidden');
-    loadAdminApps();
-    loadAdminServices();
-  }
-
-  function showPublic() {
-    document.getElementById('adminView').classList.add('hidden');
-    document.getElementById('publicView').classList.remove('hidden');
-    loadPublicServices();
-  }
-
-  function switchTab(tab) {
-    document.getElementById('appsSection').classList.toggle('hidden', tab !== 'apps');
-    document.getElementById('servicesSection').classList.toggle('hidden', tab !== 'services');
-    document.getElementById('tabApps').classList.toggle('active', tab === 'apps');
-    document.getElementById('tabServices').classList.toggle('active', tab === 'services');
-  }
-
-  async function loadAdminApps() {
-    const { data, error } = await db.from('applications').select('*').order('created_at', { ascending: false });
-    if (error) { showToast(error.message); return; }
-    adminApps = data || [];
-    document.getElementById('appsBody').innerHTML = adminApps.map(a => {
-      const docsHtml = `
-        ${a.aadhaar_url ? `<a class="doc-link" href="${a.aadhaar_url}" target="_blank">Aadhaar</a>` : ''}
-        ${a.birth_cert_url ? `<a class="doc-link" href="${a.birth_cert_url}" target="_blank">Birth Cert</a>` : ''}
-        ${(!a.aadhaar_url && !a.birth_cert_url) ? '<small style="color:#94a3b8;">None</small>' : ''}
-      `;
-      return `
-      <tr>
-        <td><strong>${a.ref_no}</strong><br><small>${new Date(a.created_at).toLocaleDateString('en-IN')}</small></td>
-        <td>${a.customer_name}<br><small>${a.phone}</small></td>
-        <td>${a.service_name}</td>
-        <td>${docsHtml}</td>
-        <td>Rs. ${a.charge}</td>
-        <td>
-          <select onchange="updateAppStatus('${a.id}', this.value)" style="padding:4px; font-size:0.8rem;">
-            <option value="Pending" ${a.status==='Pending'?'selected':''}>Pending</option>
-            <option value="Processing" ${a.status==='Processing'?'selected':''}>Processing</option>
-            <option value="Completed" ${a.status==='Completed'?'selected':''}>Completed</option>
-          </select>
-        </td>
-        <td style="white-space:nowrap;">
-          <button class="btn btn-accent btn-sm" onclick="printReceipt('${a.id}')">PDF Bill</button>
-          <a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/91${a.phone}?text=${encodeURIComponent('ONESATHI Receipt\nRef: '+a.ref_no+'\nService: '+a.service_name+'\nCharge: Rs. '+a.charge+'\nStatus: '+a.status+'\nThank you!')}">WA</a>
-        </td>
-      </tr>
-    `}).join('') || '<tr><td colspan="7">No applications yet.</td></tr>';
-  }
-
-  async function updateAppStatus(id, status) {
-    const { error } = await db.from('applications').update({ status }).eq('id', id);
-    if (error) showToast(error.message);
-    else showToast('Status updated to ' + status);
-  }
-
-  function printReceipt(id) {
-    const a = adminApps.find(x => x.id === id);
-    if (!a) return;
-    document.getElementById('receiptDetails').innerHTML = `
-      <p><strong>Receipt / Ref No:</strong> ${a.ref_no}</p>
-      <p><strong>Date:</strong> ${new Date(a.created_at).toLocaleString('en-IN')}</p>
-      <p><strong>Customer Name:</strong> ${a.customer_name}</p>
-      <p><strong>Mobile:</strong> ${a.phone}</p>
-      <p><strong>Service:</strong> ${a.service_name}</p>
-      <p><strong>Status:</strong> ${a.status}</p>
-      <p style="font-size:18px; margin-top:10px;"><strong>Total Charge: Rs. ${Number(a.charge).toFixed(2)}</strong></p>
-    `;
-    window.print();
-  }
-
-  async function loadAdminServices() {
-    const { data, error } = await db.from('services').select('*').order('created_at', { ascending: false });
-    if (error) { showToast(error.message); return; }
-    adminServices = data || [];
-    document.getElementById('adminSvcBody').innerHTML = adminServices.map(s => `
-      <tr>
-        <td><strong>${s.name}</strong><br><small>${s.docs_needed || ''}</small></td>
-        <td>${s.category || 'General'}</td>
-        <td>Rs. ${s.price}</td>
-        <td>${s.active ? 'Yes' : 'No'}</td>
-        <td style="white-space:nowrap;">
-          <button class="btn btn-light btn-sm" onclick="editService('${s.id}')">Edit</button>
-          <button class="btn btn-danger" onclick="deleteService('${s.id}')">Del</button>
-        </td>
-      </tr>
-    `).join('');
-  }
-
-  function editService(id) {
-    const s = adminServices.find(x => x.id === id);
-    if (!s) return;
-    document.getElementById('svcId').value = s.id;
-    document.getElementById('svcName').value = s.name;
-    document.getElementById('svcCat').value = s.category || '';
-    document.getElementById('svcPrice').value = s.price;
-    document.getElementById('svcDocs').value = s.docs_needed || '';
-    document.getElementById('svcFormTitle').textContent = 'Edit Service';
-  }
-
-  function resetServiceForm() {
-    document.getElementById('svcId').value = '';
-    document.getElementById('serviceForm').reset();
-    document.getElementById('svcFormTitle').textContent = 'Add New Service';
-  }
-
-  async function saveService(e) {
-    e.preventDefault();
-    const id = document.getElementById('svcId').value;
-    const payload = {
-      name: document.getElementById('svcName').value.trim(),
-      category: document.getElementById('svcCat').value.trim() || 'General',
-      price: Number(document.getElementById('svcPrice').value),
-      docs_needed: document.getElementById('svcDocs').value.trim(),
-      active: true
-    };
-    let error;
-    if (id) ({ error } = await db.from('services').update(payload).eq('id', id));
-    else ({ error } = await db.from('services').insert([payload]));
-    if (error) showToast(error.message);
-    else {
-      showToast(id ? 'Service updated!' : 'Service added!');
-      resetServiceForm();
-      loadAdminServices();
-    }
-  }
-
-  async function deleteService(id) {
-    if (!confirm('Delete this service?')) return;
-    const { error } = await db.from('services').delete().eq('id', id);
-    if (error) showToast(error.message);
-    else {
-      showToast('Service deleted');
-      loadAdminServices();
-    }
-  }
-
-  loadPublicServices();
-  checkSession();
-</script>
-</body>
-</html>
+  async function trackApplication() {
+    const ref = document.getElementById('trackRefInput').value.trim().toUpperCase();
+    const out = document.getElementById('trackResult');
+    if (!ref) {
