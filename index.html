@@ -564,6 +564,7 @@
         <td style="white-space:nowrap;">
           <button class="btn btn-accent btn-sm" onclick="printReceipt('${a.id}')">PDF Bill</button>
           <a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/91${a.phone}?text=${encodeURIComponent('ONESATHI Receipt\nRef: '+a.ref_no+'\nService: '+a.service_name+'\nCharge: Rs. '+a.charge+'\nStatus: '+a.status+'\nThank you!')}">WA</a>
+          <button class="btn btn-danger" onclick="deleteApplication('${a.id}', '${a.ref_no}')">Del</button>
         </td>
       </tr>
     `}).join('') || '<tr><td colspan="7">No applications yet.</td></tr>';
@@ -573,6 +574,17 @@
     const { error } = await db.from('applications').update({ status }).eq('id', id);
     if (error) showToast(error.message);
     else showToast('Status updated to ' + status);
+  }
+
+  async function deleteApplication(id, refNo) {
+    if (!confirm(`Ref: ${refNo}\nDelete this application permanently?`)) return;
+    const { error } = await db.from('applications').delete().eq('id', id);
+    if (error) {
+      showToast('Delete error: ' + error.message);
+      return;
+    }
+    showToast(`Deleted ${refNo}`);
+    loadAdminApps();
   }
 
   function printReceipt(id) {
