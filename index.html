@@ -49,6 +49,15 @@
     }
     .hero h2 { font-size: 1.15rem; color: var(--primary); }
     .hero p { font-size: 0.85rem; color: var(--muted); }
+    .loan-banner {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff; border-radius: var(--radius); padding: 16px 18px;
+      margin-bottom: 16px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 12px;
+      box-shadow: 0 3px 10px rgba(249,115,22,0.28);
+    }
+    .loan-banner h3 { font-size: 1.08rem; margin-bottom: 2px; }
+    .loan-banner p { font-size: 0.82rem; opacity: 0.95; }
     .track-box {
       background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
       padding: 16px; margin-bottom: 16px;
@@ -152,6 +161,17 @@
       </a>
     </div>
 
+    <!-- DYNAMIC INSTANT LOAN BANNER (ADMIN THIKE LINK CHANGE HOBE) -->
+    <div id="loanBanner" class="loan-banner hidden">
+      <div>
+        <h3>Instant Loan Apply</h3>
+        <p>Quick personal & business loan options. Apply online in minutes.</p>
+      </div>
+      <a id="instantLoanBtn" class="btn btn-light" style="color:#ea580c; font-weight:700;" href="#" target="_blank" rel="noopener noreferrer">
+        Apply Instant Loan →
+      </a>
+    </div>
+
     <!-- CUSTOMER TRACKING BOX -->
     <div class="track-box">
       <strong style="color:var(--primary);">Track Your Application Status</strong>
@@ -175,7 +195,7 @@
 
       <div class="tabs">
         <button id="tabApps" class="tab active" onclick="switchTab('apps')">Applications / Docs / Bills</button>
-        <button id="tabServices" class="tab" onclick="switchTab('services')">Manage Services & Rates</button>
+        <button id="tabServices" class="tab" onclick="switchTab('services')">Manage Services & Loan Link</button>
       </div>
 
       <div id="appsSection">
@@ -198,6 +218,17 @@
       </div>
 
       <div id="servicesSection" class="hidden">
+        <!-- ADMIN LOAN LINK SETTING -->
+        <form onsubmit="saveLoanUrl(event)" style="background:#fff7ed; border:1px solid #fdba74; padding:14px; border-radius:10px; margin-bottom:16px;">
+          <h3 style="color:#c2410c; margin-bottom:6px;">Instant Loan Link Settings</h3>
+          <label style="margin-top:0;">Loan Website Link (https://...)</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="adminLoanUrl" type="url" placeholder="https://example.com/loan-apply" style="flex:1; min-width:220px;" />
+            <button type="submit" class="btn btn-accent">Save Loan Link</button>
+          </div>
+          <small style="color:#9a3412; display:block; margin-top:4px;">Ekhane link save korlei customer website-er "Instant Loan Apply" button oi link-e chole jabe.</small>
+        </form>
+
         <form id="serviceForm" onsubmit="saveService(event)" style="background:#f8fafc; padding:14px; border-radius:10px; margin-bottom:16px;">
           <input type="hidden" id="svcId" />
           <h3 id="svcFormTitle" style="margin-bottom:8px;">Add New Service</h3>
@@ -329,6 +360,43 @@
     t.textContent = msg;
     t.classList.remove('hidden');
     setTimeout(() => t.classList.add('hidden'), 3200);
+  }
+
+  async function loadLoanUrl() {
+    const { data, error } = await db
+      .from('site_settings')
+      .select('loan_url')
+      .eq('id', 'main')
+      .maybeSingle();
+
+    const banner = document.getElementById('loanBanner');
+    const btn = document.getElementById('instantLoanBtn');
+    const input = document.getElementById('adminLoanUrl');
+
+    if (!error && data && data.loan_url && data.loan_url.trim() !== '') {
+      const url = data.loan_url.trim();
+      btn.href = url;
+      banner.classList.remove('hidden');
+      if (input) input.value = url;
+    } else {
+      banner.classList.add('hidden');
+      if (input) input.value = '';
+    }
+  }
+
+  async function saveLoanUrl(e) {
+    e.preventDefault();
+    const url = document.getElementById('adminLoanUrl').value.trim();
+    const { error } = await db
+      .from('site_settings')
+      .upsert({ id: 'main', loan_url: url });
+
+    if (error) {
+      showToast('Error: ' + error.message);
+      return;
+    }
+    showToast('Instant Loan Link saved!');
+    loadLoanUrl();
   }
 
   async function trackApplication() {
@@ -521,12 +589,14 @@
     document.getElementById('adminView').classList.remove('hidden');
     loadAdminApps();
     loadAdminServices();
+    loadLoanUrl();
   }
 
   function showPublic() {
     document.getElementById('adminView').classList.add('hidden');
     document.getElementById('publicView').classList.remove('hidden');
     loadPublicServices();
+    loadLoanUrl();
   }
 
   function switchTab(tab) {
@@ -669,6 +739,7 @@
   }
 
   loadPublicServices();
+  loadLoanUrl();
   checkSession();
 </script>
 </body>
