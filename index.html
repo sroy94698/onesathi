@@ -142,6 +142,8 @@
       width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem;
     }
     .file-box { background: #f0fdf4; border: 1px dashed #16a34a; padding: 12px; border-radius: 10px; margin-top: 10px; }
+    .upi-box { background: #eff6ff; border: 1px solid #93c5fd; padding: 12px; border-radius: 10px; margin-top: 10px; text-align: center; }
+    .upi-box img { max-width: 170px; border-radius: 8px; margin: 8px auto; display: block; border: 1px solid #cbd5e1; background: #fff; padding: 4px; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
     th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: left; }
@@ -155,7 +157,7 @@
       position: fixed; inset: 0; background: rgba(0,0,0,0.55);
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
-    .modal { background: #fff; border-radius: var(--radius); width: 100%; max-width: 460px; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    .modal { background: #fff; border-radius: var(--radius); width: 100%; max-width: 480px; padding: 20px; max-height: 92vh; overflow-y: auto; }
     .wa-float {
       position: fixed; bottom: 18px; right: 18px; background: var(--whatsapp); color: #fff;
       padding: 12px 18px; border-radius: 99px; font-weight: 800; text-decoration: none;
@@ -167,6 +169,8 @@
       font-size: 0.88rem; z-index: 200;
     }
     footer { text-align: center; font-size: 0.82rem; color: var(--muted); padding: 20px 10px; border-top: 1px solid var(--border); background: #fff; margin-top: 20px; }
+    .footer-links { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
+    .footer-links button { background: none; border: none; color: var(--navy); font-weight: 700; font-size: 0.82rem; cursor: pointer; text-decoration: underline; }
     @media print {
       header, .wa-float, #publicView, #adminView, footer, .no-print { display: none !important; }
       #receiptPrintArea { display: block !important; }
@@ -248,7 +252,7 @@
 
       <div class="tabs">
         <button id="tabApps" class="tab active" onclick="switchTab('apps')">Applications / Docs / Bills</button>
-        <button id="tabServices" class="tab" onclick="switchTab('services')">Manage Services & Loan Link</button>
+        <button id="tabServices" class="tab" onclick="switchTab('services')">Manage Services, Loan & UPI</button>
       </div>
 
       <div id="appsSection">
@@ -260,7 +264,7 @@
                 <th>Customer</th>
                 <th>Service</th>
                 <th>Documents</th>
-                <th>Charge</th>
+                <th>Charge / UTR</th>
                 <th>Status</th>
                 <th>Action</th>
               </tr>
@@ -271,14 +275,14 @@
       </div>
 
       <div id="servicesSection" class="hidden">
-        <form onsubmit="saveLoanUrl(event)" style="background:#fff7ed; border:1px solid #fdba74; padding:14px; border-radius:10px; margin-bottom:16px;">
-          <h3 style="color:#c2410c; margin-bottom:6px;">Instant Loan Link Settings</h3>
-          <label style="margin-top:0; color:#9a3412;">Loan Website Link (https://...)</label>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input id="adminLoanUrl" type="url" placeholder="https://example.com/loan-apply" style="flex:1; min-width:220px;" />
-            <button type="submit" class="btn btn-orange">Save Loan Link</button>
-          </div>
-          <small style="color:#9a3412; display:block; margin-top:4px;">Ekhane link save korlei customer website-er "Instant Loan Apply" button oi link-e chole jabe.</small>
+        <!-- LOAN LINK + UPI ID SETTINGS -->
+        <form onsubmit="saveSiteSettings(event)" style="background:#fff7ed; border:1px solid #fdba74; padding:14px; border-radius:10px; margin-bottom:16px;">
+          <h3 style="color:#c2410c; margin-bottom:8px;">Loan Link & UPI Payment Settings</h3>
+          <label style="margin-top:0; color:#9a3412;">Instant Loan Website Link (https://...)</label>
+          <input id="adminLoanUrl" type="url" placeholder="https://example.com/loan-apply" />
+          <label style="color:#9a3412;">Your UPI ID (For QR Payment, e.g. 8617531759@ybl)</label>
+          <input id="adminUpiId" type="text" placeholder="e.g. 8617531759@ybl" />
+          <button type="submit" class="btn btn-orange" style="margin-top:10px;">Save Settings</button>
         </form>
 
         <form id="serviceForm" onsubmit="saveService(event)" style="background:#f8fafc; padding:14px; border-radius:10px; margin-bottom:16px;">
@@ -300,9 +304,6 @@
           </div>
           <label>Documents Needed (Comma `,` ba Slash `/` diye alada kore likhun)</label>
           <input id="svcDocs" placeholder="e.g. Aadhaar Card / PAN Card / Land Record" />
-          <small style="color:var(--muted); display:block; margin-top:4px;">
-            Ekhane ja ja likhben, customer Apply korle prottek-ta alada upload box hoye asbe!
-          </small>
           <div style="margin-top:12px; display:flex; gap:8px;">
             <button type="submit" class="btn btn-green">Save Service</button>
             <button type="button" class="btn btn-light" onclick="resetServiceForm()">Clear</button>
@@ -338,7 +339,7 @@
   <p style="text-align:center; font-size:12px;">Thank you for choosing ONESATHI!</p>
 </div>
 
-<!-- APPLY MODAL WITH DYNAMIC SEPARATE DOCUMENT UPLOAD BOXES -->
+<!-- APPLY MODAL WITH DYNAMIC DOCS + UPI QR -->
 <div id="applyModal" class="modal-bg hidden">
   <div class="modal">
     <h3 id="applyTitle" style="color:var(--green); margin-bottom:4px;">Apply Service</h3>
@@ -353,6 +354,15 @@
       <input id="custPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" />
 
       <div id="dynamicDocsBox" class="file-box"></div>
+
+      <!-- DYNAMIC UPI QR PAYMENT BOX -->
+      <div id="upiPaymentBox" class="upi-box hidden">
+        <strong style="color:var(--navy); font-size:0.9rem;">Pay via UPI (Scan QR)</strong>
+        <img id="upiQrImg" src="" alt="UPI QR Code" />
+        <div id="upiTextDisplay" style="font-size:0.8rem; color:#334155; font-weight:700;"></div>
+        <label style="text-align:left; margin-top:8px;">UTR / Transaction ID (Optional)</label>
+        <input id="custUtr" type="text" placeholder="12-digit UTR number after payment" />
+      </div>
 
       <label>Extra Details (Optional)</label>
       <textarea id="custNotes" rows="2" placeholder="Any notes or preferred time..."></textarea>
@@ -381,12 +391,27 @@
   </div>
 </div>
 
+<!-- POLICY MODAL (For Razorpay / Cashfree KYC) -->
+<div id="policyModal" class="modal-bg hidden">
+  <div class="modal">
+    <h3 id="policyTitle" style="color:var(--navy); margin-bottom:8px;"></h3>
+    <div id="policyContent" style="font-size:0.88rem; color:#334155; line-height:1.6;"></div>
+    <button class="btn btn-navy btn-sm" style="margin-top:14px; width:100%; justify-content:center;" onclick="document.getElementById('policyModal').classList.add('hidden')">Close</button>
+  </div>
+</div>
+
 <div id="toast" class="toast hidden"></div>
 
 <a class="wa-float" href="https://wa.me/918617531759?text=Hello%20ONESATHI,%20I%20have%20a%20query." target="_blank">WhatsApp</a>
 
 <footer>
-  <strong>ONESATHI</strong> – Sonapur Bus Stand, West Bengal | Helpdesk: 8617531759
+  <div class="footer-links">
+    <button onclick="openPolicy('about')">About & Contact Us</button>
+    <button onclick="openPolicy('privacy')">Privacy Policy</button>
+    <button onclick="openPolicy('terms')">Terms & Conditions</button>
+    <button onclick="openPolicy('refund')">Refund Policy</button>
+  </div>
+  <strong>ONESATHI</strong> – Sonapur Bus Stand, West Bengal | Helpdesk: 8617531759 | Email: sroy94698@gmail.com
 </footer>
 
 <script>
@@ -399,6 +424,7 @@
   let publicServices = [];
   let adminServices = [];
   let adminApps = [];
+  let currentUpiId = '';
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -411,52 +437,83 @@
     setTimeout(() => t.classList.add('hidden'), 3200);
   }
 
+  const POLICY_TEXTS = {
+    about: {
+      title: 'About & Contact Us',
+      body: `<p><strong>ONESATHI</strong> is a digital service and assistance center located at <strong>Sonapur Bus Stand, West Bengal, India</strong>.</p><p style="margin-top:8px;">We assist customers with online forms, documentation guidance, printing, and service facilitation.</p><p style="margin-top:8px;"><strong>Phone / WhatsApp:</strong> +91 8617531759<br><strong>Email:</strong> sroy94698@gmail.com</p>`
+    },
+    privacy: {
+      title: 'Privacy Policy',
+      body: `<p>Customer details and uploaded documents are used strictly for processing the requested service at ONESATHI.</p><p style="margin-top:8px;">We do not sell, rent, or share personal information with unauthorized third parties. Completed application records are deleted periodically from our admin panel.</p>`
+    },
+    terms: {
+      title: 'Terms & Conditions',
+      body: `<p>All service charges listed on ONESATHI cover application assistance and processing fees. Customers are responsible for providing accurate information and valid documents.</p><p style="margin-top:8px;">Processing timelines depend on the respective government or third-party portals.</p>`
+    },
+    refund: {
+      title: 'Refund & Cancellation Policy',
+      body: `<p>Orders cancelled <strong>before</strong> submission/processing begins are eligible for a full refund within <strong>5–7 working days</strong>.</p><p style="margin-top:8px;">Once an application has been submitted to an external portal or government department, fees cannot be refunded.</p>`
+    }
+  };
+
+  function openPolicy(key) {
+    const p = POLICY_TEXTS[key];
+    if (!p) return;
+    document.getElementById('policyTitle').textContent = p.title;
+    document.getElementById('policyContent').innerHTML = p.body;
+    document.getElementById('policyModal').classList.remove('hidden');
+  }
+
   function parseDocList(docsNeededStr) {
     if (!docsNeededStr || !docsNeededStr.trim()) {
       return ['Supporting Document'];
     }
-    // Comma (,), Slash (/), ba | jai diyei likhbe, prottek-ta alada upload box hobe
     return docsNeededStr
       .split(/[,/|]+/)
       .map(item => item.trim())
       .filter(item => item.length > 0);
   }
 
-  async function loadLoanUrl() {
+  async function loadSiteSettings() {
     const { data, error } = await db
       .from('site_settings')
-      .select('loan_url')
+      .select('loan_url, upi_id')
       .eq('id', 'main')
       .maybeSingle();
 
     const banner = document.getElementById('loanBanner');
     const btn = document.getElementById('instantLoanBtn');
-    const input = document.getElementById('adminLoanUrl');
+    const loanInput = document.getElementById('adminLoanUrl');
+    const upiInput = document.getElementById('adminUpiId');
 
-    if (!error && data && data.loan_url && data.loan_url.trim() !== '') {
-      const url = data.loan_url.trim();
-      btn.href = url;
-      banner.classList.remove('hidden');
-      if (input) input.value = url;
-    } else {
-      banner.classList.add('hidden');
-      if (input) input.value = '';
+    if (!error && data) {
+      if (data.loan_url && data.loan_url.trim() !== '') {
+        btn.href = data.loan_url.trim();
+        banner.classList.remove('hidden');
+        if (loanInput) loanInput.value = data.loan_url.trim();
+      } else {
+        banner.classList.add('hidden');
+        if (loanInput) loanInput.value = '';
+      }
+      currentUpiId = (data.upi_id || '').trim();
+      if (upiInput) upiInput.value = currentUpiId;
     }
   }
 
-  async function saveLoanUrl(e) {
+  async function saveSiteSettings(e) {
     e.preventDefault();
-    const url = document.getElementById('adminLoanUrl').value.trim();
+    const loan_url = document.getElementById('adminLoanUrl').value.trim();
+    const upi_id = document.getElementById('adminUpiId').value.trim();
     const { error } = await db
       .from('site_settings')
-      .upsert({ id: 'main', loan_url: url });
+      .upsert({ id: 'main', loan_url, upi_id });
 
     if (error) {
       showToast('Error: ' + error.message);
       return;
     }
-    showToast('Instant Loan Link saved!');
-    loadLoanUrl();
+    showToast('Settings saved!');
+    loadSiteSettings();
   }
 
   async function trackApplication() {
@@ -543,6 +600,17 @@
       <input type="file" class="dyn-doc-input" data-label="${docName.replace(/"/g, '&quot;')}" accept="image/*,.pdf" />
     `).join('') + `<small style="color:var(--muted); display:block; margin-top:6px;">Max 5 MB per file (JPG, PNG, PDF).</small>`;
 
+    // Show UPI QR Code if Admin set a UPI ID
+    const upiBox = document.getElementById('upiPaymentBox');
+    if (currentUpiId && Number(s.price) > 0) {
+      const upiLink = `upi://pay?pa=${encodeURIComponent(currentUpiId)}&pn=ONESATHI&am=${Number(s.price).toFixed(2)}&cu=INR&tn=${encodeURIComponent(s.name)}`;
+      document.getElementById('upiQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiLink)}`;
+      document.getElementById('upiTextDisplay').textContent = `UPI ID: ${currentUpiId} • Amount: Rs. ${s.price}`;
+      upiBox.classList.remove('hidden');
+    } else {
+      upiBox.classList.add('hidden');
+    }
+
     document.getElementById('applyModal').classList.remove('hidden');
   }
 
@@ -592,6 +660,7 @@
         charge: Number(document.getElementById('appCharge').value),
         customer_name: document.getElementById('custName').value.trim(),
         phone: document.getElementById('custPhone').value.trim(),
+        utr_no: (document.getElementById('custUtr').value || '').trim(),
         notes: document.getElementById('custNotes').value.trim(),
         doc_urls: uploadedDocs,
         status: 'Pending'
@@ -605,7 +674,7 @@
       showToast(`Submitted! Ref ID: ${ref_no}`);
 
       const docsListStr = uploadedDocs.map(d => d.name).join(', ') || 'None';
-      const waText = `New Application on ONESATHI\nRef: ${ref_no}\nService: ${payload.service_name}\nCharge: Rs. ${payload.charge}\nName: ${payload.customer_name}\nPhone: ${payload.phone}\nDocs Uploaded: ${docsListStr}`;
+      const waText = `New Application on ONESATHI\nRef: ${ref_no}\nService: ${payload.service_name}\nCharge: Rs. ${payload.charge}\nUTR: ${payload.utr_no || 'N/A'}\nName: ${payload.customer_name}\nPhone: ${payload.phone}\nDocs Uploaded: ${docsListStr}`;
       if (confirm(`Application Submitted!\nRef ID: ${ref_no}\n\nSend confirmation on WhatsApp?`)) {
         window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waText)}`, '_blank');
       }
@@ -661,14 +730,14 @@
     document.getElementById('adminView').classList.remove('hidden');
     loadAdminApps();
     loadAdminServices();
-    loadLoanUrl();
+    loadSiteSettings();
   }
 
   function showPublic() {
     document.getElementById('adminView').classList.add('hidden');
     document.getElementById('publicView').classList.remove('hidden');
     loadPublicServices();
-    loadLoanUrl();
+    loadSiteSettings();
   }
 
   function switchTab(tab) {
@@ -701,7 +770,7 @@
         <td>${a.customer_name}<br><small>${a.phone}</small></td>
         <td>${a.service_name}</td>
         <td>${docsHtml}</td>
-        <td>Rs. ${a.charge}</td>
+        <td>Rs. ${a.charge}${a.utr_no ? `<br><small>UTR: ${a.utr_no}</small>` : ''}</td>
         <td>
           <select onchange="updateAppStatus('${a.id}', this.value)" style="padding:4px; font-size:0.8rem;">
             <option value="Pending" ${a.status==='Pending'?'selected':''}>Pending</option>
@@ -744,6 +813,7 @@
       <p><strong>Customer Name:</strong> ${a.customer_name}</p>
       <p><strong>Mobile:</strong> ${a.phone}</p>
       <p><strong>Service:</strong> ${a.service_name}</p>
+      <p><strong>UTR / Txn ID:</strong> ${a.utr_no || 'N/A'}</p>
       <p><strong>Status:</strong> ${a.status}</p>
       <p style="font-size:18px; margin-top:10px;"><strong>Total Charge: Rs. ${Number(a.charge).toFixed(2)}</strong></p>
     `;
@@ -817,7 +887,7 @@
   }
 
   loadPublicServices();
-  loadLoanUrl();
+  loadSiteSettings();
   checkSession();
 </script>
 </body>
