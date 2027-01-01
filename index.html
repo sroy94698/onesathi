@@ -298,10 +298,10 @@
               <input id="svcPrice" type="number" min="0" required placeholder="300" />
             </div>
           </div>
-          <label>Documents Needed (Comma `,` diye alada kore likhun)</label>
-          <input id="svcDocs" placeholder="e.g. Aadhaar Card, Voter Card, Land Record" />
+          <label>Documents Needed (Comma `,` ba Slash `/` diye alada kore likhun)</label>
+          <input id="svcDocs" placeholder="e.g. Aadhaar Card / PAN Card / Land Record" />
           <small style="color:var(--muted); display:block; margin-top:4px;">
-            Ekhane ja ja likhben (comma diye), customer Apply korle thik oi upload box gulo-i dekhabe!
+            Ekhane ja ja likhben, customer Apply korle prottek-ta alada upload box hoye asbe!
           </small>
           <div style="margin-top:12px; display:flex; gap:8px;">
             <button type="submit" class="btn btn-green">Save Service</button>
@@ -338,7 +338,7 @@
   <p style="text-align:center; font-size:12px;">Thank you for choosing ONESATHI!</p>
 </div>
 
-<!-- APPLY MODAL WITH DYNAMIC DOCUMENT UPLOAD -->
+<!-- APPLY MODAL WITH DYNAMIC SEPARATE DOCUMENT UPLOAD BOXES -->
 <div id="applyModal" class="modal-bg hidden">
   <div class="modal">
     <h3 id="applyTitle" style="color:var(--green); margin-bottom:4px;">Apply Service</h3>
@@ -352,7 +352,6 @@
       <label>Mobile / WhatsApp Number *</label>
       <input id="custPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" />
 
-      <!-- DYNAMIC UPLOAD BOXES APPEAR HERE -->
       <div id="dynamicDocsBox" class="file-box"></div>
 
       <label>Extra Details (Optional)</label>
@@ -416,9 +415,9 @@
     if (!docsNeededStr || !docsNeededStr.trim()) {
       return ['Supporting Document'];
     }
-    // Split by comma or slash so admin can write "Aadhaar Card, Voter Card, Land Record"
+    // Comma (,), Slash (/), ba | jai diyei likhbe, prottek-ta alada upload box hobe
     return docsNeededStr
-      .split(',')
+      .split(/[,/|]+/)
       .map(item => item.trim())
       .filter(item => item.length > 0);
   }
@@ -537,7 +536,6 @@
     document.getElementById('applyTitle').textContent = s.name;
     document.getElementById('applyMeta').textContent = `Charge: Rs. ${s.price}`;
 
-    // Build dynamic upload fields strictly from what Admin typed in docs_needed
     const docsList = parseDocList(s.docs_needed);
     const box = document.getElementById('dynamicDocsBox');
     box.innerHTML = docsList.map((docName, idx) => `
@@ -689,7 +687,6 @@
       if (Array.isArray(a.doc_urls) && a.doc_urls.length > 0) {
         docsHtml = a.doc_urls.map(d => `<a class="doc-link" href="${d.url}" target="_blank">${d.name}</a>`).join('');
       } else {
-        // Fallback for older applications
         docsHtml = `
           ${a.photo_url ? `<a class="doc-link" href="${a.photo_url}" target="_blank">Photo</a>` : ''}
           ${a.aadhaar_url ? `<a class="doc-link" href="${a.aadhaar_url}" target="_blank">Aadhaar</a>` : ''}
