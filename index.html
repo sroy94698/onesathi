@@ -183,10 +183,10 @@
   <div class="nav">
     <div>
       <span class="brand-badge">ONESATHI</span>
-      <span class="brand-sub">Sonapur Bus Stand, West Bengal</span>
+      <span id="headerAddress" class="brand-sub">Sonapur Bus Stand, West Bengal</span>
     </div>
     <div class="nav-actions">
-      <a class="btn btn-wa btn-sm" href="https://wa.me/918617531759?text=Hello%20ONESATHI,%20I%20need%20help%20with%20a%20service." target="_blank">WhatsApp: 8617531759</a>
+      <a id="headerWaBtn" class="btn btn-wa btn-sm" href="https://wa.me/918617531759?text=Hello%20ONESATHI,%20I%20need%20help%20with%20a%20service." target="_blank">WhatsApp: 8617531759</a>
       <button id="authBtn" class="btn btn-navy btn-sm" onclick="toggleAdminModal()">Admin Login</button>
       <button id="logoutBtn" class="btn btn-danger hidden" onclick="logoutAdmin()">Logout</button>
     </div>
@@ -200,7 +200,7 @@
         <div class="hero-title-green">Trusted Digital Services.</div>
         <div class="hero-title-navy">Fast & Easy at Your Doorstep.</div>
         <p class="hero-desc">
-          PAN Card, Aadhaar, Trade License, Birth Certificate, Online Forms, Banking/CSP & Instant Loan support at <strong>ONESATHI Kendra, Sonapur Bus Stand</strong>.
+          PAN Card, Aadhaar, Trade License, Birth Certificate, Online Forms, Banking/CSP & Instant Loan support at <strong id="heroAddress">ONESATHI Kendra, Sonapur Bus Stand, West Bengal</strong>.
         </p>
         <ul class="feature-list">
           <li><span class="feat-icon">✓</span> Fast Online Form Fill-up & Printing</li>
@@ -252,7 +252,7 @@
 
       <div class="tabs">
         <button id="tabApps" class="tab active" onclick="switchTab('apps')">Applications / Docs / Bills</button>
-        <button id="tabServices" class="tab" onclick="switchTab('services')">Manage Services, Loan & UPI</button>
+        <button id="tabServices" class="tab" onclick="switchTab('services')">Manage Services, Loan, UPI & Contact</button>
       </div>
 
       <div id="appsSection">
@@ -275,14 +275,26 @@
       </div>
 
       <div id="servicesSection" class="hidden">
-        <!-- LOAN LINK + UPI ID SETTINGS -->
+        <!-- CONTACT + LOAN LINK + UPI ID SETTINGS -->
         <form onsubmit="saveSiteSettings(event)" style="background:#fff7ed; border:1px solid #fdba74; padding:14px; border-radius:10px; margin-bottom:16px;">
-          <h3 style="color:#c2410c; margin-bottom:8px;">Loan Link & UPI Payment Settings</h3>
-          <label style="margin-top:0; color:#9a3412;">Instant Loan Website Link (https://...)</label>
+          <h3 style="color:#c2410c; margin-bottom:8px;">Shop Contact, Loan Link & UPI Settings</h3>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:10px;">
+            <div>
+              <label style="margin-top:0; color:#9a3412;">Mobile / WhatsApp Number (10 digits)</label>
+              <input id="adminPhone" type="text" maxlength="10" pattern="[0-9]{10}" placeholder="8617531759" />
+            </div>
+            <div>
+              <label style="margin-top:0; color:#9a3412;">Business Gmail ID</label>
+              <input id="adminEmail" type="email" placeholder="onesathihelpdesk@gmail.com" />
+            </div>
+          </div>
+          <label style="color:#9a3412;">Shop Address</label>
+          <input id="adminAddress" type="text" placeholder="Sonapur Bus Stand, West Bengal" />
+          <label style="color:#9a3412;">Instant Loan Website Link (https://...)</label>
           <input id="adminLoanUrl" type="url" placeholder="https://example.com/loan-apply" />
           <label style="color:#9a3412;">Your UPI ID (For QR Payment, e.g. 8617531759@ybl)</label>
           <input id="adminUpiId" type="text" placeholder="e.g. 8617531759@ybl" />
-          <button type="submit" class="btn btn-orange" style="margin-top:10px;">Save Settings</button>
+          <button type="submit" class="btn btn-orange" style="margin-top:12px;">Save All Settings</button>
         </form>
 
         <form id="serviceForm" onsubmit="saveService(event)" style="background:#f8fafc; padding:14px; border-radius:10px; margin-bottom:16px;">
@@ -332,7 +344,7 @@
 <!-- PRINT RECEIPT -->
 <div id="receiptPrintArea" style="display:none; max-width:600px; margin:20px auto; padding:24px; border:1px solid #000; font-family:sans-serif;">
   <h2 style="text-align:center; margin-bottom:4px;">ONESATHI</h2>
-  <p style="text-align:center; font-size:12px; margin-bottom:16px;">Sonapur Bus Stand, West Bengal | Helpdesk/WhatsApp: 8617531759</p>
+  <p id="receiptHeaderContact" style="text-align:center; font-size:12px; margin-bottom:16px;">Sonapur Bus Stand, West Bengal | Helpdesk/WhatsApp: 8617531759</p>
   <hr style="margin-bottom:14px;" />
   <div id="receiptDetails" style="font-size:14px; line-height:1.8;"></div>
   <hr style="margin:16px 0;" />
@@ -355,7 +367,6 @@
 
       <div id="dynamicDocsBox" class="file-box"></div>
 
-      <!-- DYNAMIC UPI QR PAYMENT BOX -->
       <div id="upiPaymentBox" class="upi-box hidden">
         <strong style="color:var(--navy); font-size:0.9rem;">Pay via UPI (Scan QR)</strong>
         <img id="upiQrImg" src="" alt="UPI QR Code" />
@@ -391,7 +402,7 @@
   </div>
 </div>
 
-<!-- POLICY MODAL (For Razorpay / Cashfree KYC) -->
+<!-- POLICY MODAL -->
 <div id="policyModal" class="modal-bg hidden">
   <div class="modal">
     <h3 id="policyTitle" style="color:var(--navy); margin-bottom:8px;"></h3>
@@ -402,7 +413,7 @@
 
 <div id="toast" class="toast hidden"></div>
 
-<a class="wa-float" href="https://wa.me/918617531759?text=Hello%20ONESATHI,%20I%20have%20a%20query." target="_blank">WhatsApp</a>
+<a id="floatWaBtn" class="wa-float" href="https://wa.me/918617531759?text=Hello%20ONESATHI,%20I%20have%20a%20query." target="_blank">WhatsApp</a>
 
 <footer>
   <div class="footer-links">
@@ -411,20 +422,27 @@
     <button onclick="openPolicy('terms')">Terms & Conditions</button>
     <button onclick="openPolicy('refund')">Refund Policy</button>
   </div>
-  <strong>ONESATHI</strong> – Sonapur Bus Stand, West Bengal | Helpdesk: 8617531759 | Email: sroy94698@gmail.com
+  <span id="footerContact"><strong>ONESATHI</strong> – Sonapur Bus Stand, West Bengal | Helpdesk: 8617531759 | Email: onesathihelpdesk@gmail.com</span>
 </footer>
 
 <script>
   const SUPABASE_URL = 'https://ksuvnqymyannyjgouuup.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_Rx4v5k2-u97ozGEytZEjWA_3AP3SN1x';
 
-  const WA_NUMBER = '918617531759';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   let publicServices = [];
   let adminServices = [];
   let adminApps = [];
-  let currentUpiId = '';
+
+  // Default fallback contact info (Admin theke save korle automatic override hobe)
+  let siteConfig = {
+    phone: '8617531759',
+    address: 'Sonapur Bus Stand, West Bengal',
+    email: 'onesathihelpdesk@gmail.com',
+    upi_id: '',
+    loan_url: ''
+  };
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -437,27 +455,42 @@
     setTimeout(() => t.classList.add('hidden'), 3200);
   }
 
-  const POLICY_TEXTS = {
-    about: {
-      title: 'About & Contact Us',
-      body: `<p><strong>ONESATHI</strong> is a digital service and assistance center located at <strong>Sonapur Bus Stand, West Bengal, India</strong>.</p><p style="margin-top:8px;">We assist customers with online forms, documentation guidance, printing, and service facilitation.</p><p style="margin-top:8px;"><strong>Phone / WhatsApp:</strong> +91 8617531759<br><strong>Email:</strong> sroy94698@gmail.com</p>`
-    },
-    privacy: {
-      title: 'Privacy Policy',
-      body: `<p>Customer details and uploaded documents are used strictly for processing the requested service at ONESATHI.</p><p style="margin-top:8px;">We do not sell, rent, or share personal information with unauthorized third parties. Completed application records are deleted periodically from our admin panel.</p>`
-    },
-    terms: {
-      title: 'Terms & Conditions',
-      body: `<p>All service charges listed on ONESATHI cover application assistance and processing fees. Customers are responsible for providing accurate information and valid documents.</p><p style="margin-top:8px;">Processing timelines depend on the respective government or third-party portals.</p>`
-    },
-    refund: {
-      title: 'Refund & Cancellation Policy',
-      body: `<p>Orders cancelled <strong>before</strong> submission/processing begins are eligible for a full refund within <strong>5–7 working days</strong>.</p><p style="margin-top:8px;">Once an application has been submitted to an external portal or government department, fees cannot be refunded.</p>`
-    }
-  };
+  function getWaNumber() {
+    const clean = (siteConfig.phone || '8617531759').replace(/\D/g, '');
+    return clean.length === 10 ? '91' + clean : clean;
+  }
+
+  function applyContactToUI() {
+    const waNum = getWaNumber();
+    document.getElementById('headerAddress').textContent = siteConfig.address;
+    document.getElementById('heroAddress').textContent = `ONESATHI Kendra, ${siteConfig.address}`;
+    document.getElementById('headerWaBtn').textContent = `WhatsApp: ${siteConfig.phone}`;
+    document.getElementById('headerWaBtn').href = `https://wa.me/${waNum}?text=Hello%20ONESATHI,%20I%20need%20help%20with%20a%20service.`;
+    document.getElementById('floatWaBtn').href = `https://wa.me/${waNum}?text=Hello%20ONESATHI,%20I%20have%20a%20query.`;
+    document.getElementById('footerContact').innerHTML = `<strong>ONESATHI</strong> – ${siteConfig.address} | Helpdesk: ${siteConfig.phone} | Email: ${siteConfig.email}`;
+    document.getElementById('receiptHeaderContact').textContent = `${siteConfig.address} | Helpdesk/WhatsApp: ${siteConfig.phone}`;
+  }
 
   function openPolicy(key) {
-    const p = POLICY_TEXTS[key];
+    const texts = {
+      about: {
+        title: 'About & Contact Us',
+        body: `<p><strong>ONESATHI</strong> is a digital service and assistance center located at <strong>${siteConfig.address}</strong>.</p><p style="margin-top:8px;">We assist customers with online forms, documentation guidance, printing, and service facilitation.</p><p style="margin-top:8px;"><strong>Phone / WhatsApp:</strong> +91 ${siteConfig.phone}<br><strong>Email:</strong> ${siteConfig.email}</p>`
+      },
+      privacy: {
+        title: 'Privacy Policy',
+        body: `<p>Customer details and uploaded documents are used strictly for processing the requested service at ONESATHI.</p><p style="margin-top:8px;">We do not sell, rent, or share personal information with unauthorized third parties. Completed application records are deleted periodically from our admin panel.</p>`
+      },
+      terms: {
+        title: 'Terms & Conditions',
+        body: `<p>All service charges listed on ONESATHI cover application assistance and processing fees. Customers are responsible for providing accurate information and valid documents.</p><p style="margin-top:8px;">Processing timelines depend on the respective government or third-party portals.</p>`
+      },
+      refund: {
+        title: 'Refund & Cancellation Policy',
+        body: `<p>Orders cancelled <strong>before</strong> submission/processing begins are eligible for a full refund within <strong>5–7 working days</strong>.</p><p style="margin-top:8px;">Once an application has been submitted to an external portal or government department, fees cannot be refunded.</p>`
+      }
+    };
+    const p = texts[key];
     if (!p) return;
     document.getElementById('policyTitle').textContent = p.title;
     document.getElementById('policyContent').innerHTML = p.body;
@@ -477,42 +510,55 @@
   async function loadSiteSettings() {
     const { data, error } = await db
       .from('site_settings')
-      .select('loan_url, upi_id')
+      .select('loan_url, upi_id, phone, address, email')
       .eq('id', 'main')
       .maybeSingle();
 
     const banner = document.getElementById('loanBanner');
     const btn = document.getElementById('instantLoanBtn');
-    const loanInput = document.getElementById('adminLoanUrl');
-    const upiInput = document.getElementById('adminUpiId');
 
     if (!error && data) {
-      if (data.loan_url && data.loan_url.trim() !== '') {
-        btn.href = data.loan_url.trim();
-        banner.classList.remove('hidden');
-        if (loanInput) loanInput.value = data.loan_url.trim();
-      } else {
-        banner.classList.add('hidden');
-        if (loanInput) loanInput.value = '';
-      }
-      currentUpiId = (data.upi_id || '').trim();
-      if (upiInput) upiInput.value = currentUpiId;
+      siteConfig.loan_url = (data.loan_url || '').trim();
+      siteConfig.upi_id = (data.upi_id || '').trim();
+      siteConfig.phone = (data.phone || '8617531759').trim();
+      siteConfig.address = (data.address || 'Sonapur Bus Stand, West Bengal').trim();
+      siteConfig.email = (data.email || 'onesathihelpdesk@gmail.com').trim();
     }
+
+    if (siteConfig.loan_url) {
+      btn.href = siteConfig.loan_url;
+      banner.classList.remove('hidden');
+    } else {
+      banner.classList.add('hidden');
+    }
+
+    // Populate Admin form inputs
+    const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+    setVal('adminLoanUrl', siteConfig.loan_url);
+    setVal('adminUpiId', siteConfig.upi_id);
+    setVal('adminPhone', siteConfig.phone);
+    setVal('adminAddress', siteConfig.address);
+    setVal('adminEmail', siteConfig.email);
+
+    applyContactToUI();
   }
 
   async function saveSiteSettings(e) {
     e.preventDefault();
-    const loan_url = document.getElementById('adminLoanUrl').value.trim();
-    const upi_id = document.getElementById('adminUpiId').value.trim();
-    const { error } = await db
-      .from('site_settings')
-      .upsert({ id: 'main', loan_url, upi_id });
-
+    const payload = {
+      id: 'main',
+      phone: document.getElementById('adminPhone').value.trim(),
+      email: document.getElementById('adminEmail').value.trim(),
+      address: document.getElementById('adminAddress').value.trim(),
+      loan_url: document.getElementById('adminLoanUrl').value.trim(),
+      upi_id: document.getElementById('adminUpiId').value.trim()
+    };
+    const { error } = await db.from('site_settings').upsert(payload);
     if (error) {
       showToast('Error: ' + error.message);
       return;
     }
-    showToast('Settings saved!');
+    showToast('All settings updated!');
     loadSiteSettings();
   }
 
@@ -561,6 +607,7 @@
   function renderServices() {
     const q = document.getElementById('searchInput').value.toLowerCase();
     const grid = document.getElementById('serviceGrid');
+    const waNum = getWaNumber();
     const filtered = publicServices.filter(s =>
       s.name.toLowerCase().includes(q) || (s.category || '').toLowerCase().includes(q)
     );
@@ -578,7 +625,7 @@
         </div>
         <div class="card-actions">
           <button class="btn btn-green btn-sm" style="flex:1; justify-content:center;" onclick='openApply("${s.id}")'>Apply Now</button>
-          <a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('Hello ONESATHI, I want to apply for: ' + s.name + ' (Rs. ' + s.price + ')')}">WhatsApp</a>
+          <a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/${waNum}?text=${encodeURIComponent('Hello ONESATHI, I want to apply for: ' + s.name + ' (Rs. ' + s.price + ')')}">WhatsApp</a>
         </div>
       </div>
     `).join('');
@@ -600,12 +647,11 @@
       <input type="file" class="dyn-doc-input" data-label="${docName.replace(/"/g, '&quot;')}" accept="image/*,.pdf" />
     `).join('') + `<small style="color:var(--muted); display:block; margin-top:6px;">Max 5 MB per file (JPG, PNG, PDF).</small>`;
 
-    // Show UPI QR Code if Admin set a UPI ID
     const upiBox = document.getElementById('upiPaymentBox');
-    if (currentUpiId && Number(s.price) > 0) {
-      const upiLink = `upi://pay?pa=${encodeURIComponent(currentUpiId)}&pn=ONESATHI&am=${Number(s.price).toFixed(2)}&cu=INR&tn=${encodeURIComponent(s.name)}`;
+    if (siteConfig.upi_id && Number(s.price) > 0) {
+      const upiLink = `upi://pay?pa=${encodeURIComponent(siteConfig.upi_id)}&pn=ONESATHI&am=${Number(s.price).toFixed(2)}&cu=INR&tn=${encodeURIComponent(s.name)}`;
       document.getElementById('upiQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiLink)}`;
-      document.getElementById('upiTextDisplay').textContent = `UPI ID: ${currentUpiId} • Amount: Rs. ${s.price}`;
+      document.getElementById('upiTextDisplay').textContent = `UPI ID: ${siteConfig.upi_id} • Amount: Rs. ${s.price}`;
       upiBox.classList.remove('hidden');
     } else {
       upiBox.classList.add('hidden');
@@ -676,7 +722,7 @@
       const docsListStr = uploadedDocs.map(d => d.name).join(', ') || 'None';
       const waText = `New Application on ONESATHI\nRef: ${ref_no}\nService: ${payload.service_name}\nCharge: Rs. ${payload.charge}\nUTR: ${payload.utr_no || 'N/A'}\nName: ${payload.customer_name}\nPhone: ${payload.phone}\nDocs Uploaded: ${docsListStr}`;
       if (confirm(`Application Submitted!\nRef ID: ${ref_no}\n\nSend confirmation on WhatsApp?`)) {
-        window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waText)}`, '_blank');
+        window.open(`https://wa.me/${getWaNumber()}?text=${encodeURIComponent(waText)}`, '_blank');
       }
     } catch (err) {
       showToast('Error: ' + err.message);
