@@ -27,7 +27,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 80px; }
 
-    /* NAVBAR (Sahaj Style White Header + Yellow Brand Badge) */
     header {
       background: #fff; border-bottom: 2px solid #f1f5f9;
       position: sticky; top: 0; z-index: 50;
@@ -56,7 +55,6 @@
     .btn-danger { background: #dc2626; color: #fff; padding: 6px 10px; font-size: 0.8rem; }
     .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
 
-    /* HERO SECTION (Geometric Light BG + Emerald & Navy Bold Title) */
     .hero-wrap {
       background:
         radial-gradient(circle at 90% 20%, rgba(255,210,31,0.18), transparent 45%),
@@ -86,7 +84,6 @@
     .hero-card h3 { color: var(--navy); font-size: 1.05rem; margin-bottom: 6px; }
     .hero-card p { font-size: 0.84rem; color: var(--muted); margin-bottom: 10px; }
 
-    /* YELLOW DIVIDER BANNER ("Our Services") */
     .yellow-banner {
       background: var(--yellow); color: var(--navy); text-align: center;
       padding: 14px 16px; font-size: 1.3rem; font-weight: 900; letter-spacing: 0.3px;
@@ -95,7 +92,6 @@
 
     .container { max-width: 1080px; margin: 0 auto; padding: 20px 16px; }
 
-    /* LOAN BANNER */
     .loan-banner {
       background: linear-gradient(135deg, #f97316, #ea580c);
       color: #fff; border-radius: var(--radius); padding: 16px 20px;
@@ -145,7 +141,7 @@
     input, select, textarea {
       width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem;
     }
-    .file-box { background: #f0fdf4; border: 1px dashed #16a34a; padding: 10px; border-radius: 10px; margin-top: 8px; }
+    .file-box { background: #f0fdf4; border: 1px dashed #16a34a; padding: 12px; border-radius: 10px; margin-top: 10px; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
     th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: left; }
@@ -194,25 +190,23 @@
 </header>
 
 <div id="publicView">
-  <!-- COLORFUL HERO SECTION -->
   <section class="hero-wrap">
     <div class="hero-inner">
       <div>
         <div class="hero-title-green">Trusted Digital Services.</div>
         <div class="hero-title-navy">Fast & Easy at Your Doorstep.</div>
         <p class="hero-desc">
-          PAN Card, Aadhaar, Birth Certificate, Online Forms, Banking/CSP & Instant Loan support at <strong>ONESATHI Kendra, Sonapur Bus Stand</strong>.
+          PAN Card, Aadhaar, Trade License, Birth Certificate, Online Forms, Banking/CSP & Instant Loan support at <strong>ONESATHI Kendra, Sonapur Bus Stand</strong>.
         </p>
         <ul class="feature-list">
           <li><span class="feat-icon">✓</span> Fast Online Form Fill-up & Printing</li>
-          <li><span class="feat-icon">✓</span> Direct Photo & Document Upload</li>
+          <li><span class="feat-icon">✓</span> Custom Document Upload per Service</li>
           <li><span class="feat-icon">✓</span> Live Application Status Tracking</li>
           <li><span class="feat-icon">✓</span> Instant WhatsApp Helpdesk Support</li>
         </ul>
         <a href="#servicesAnchor" class="btn btn-green">Explore Services Today →</a>
       </div>
 
-      <!-- TRACKING BOX INSIDE HERO CARD -->
       <div class="hero-card">
         <h3>Track Your Application</h3>
         <p>Enter your Ref ID (e.g. OS-123456) to check live status.</p>
@@ -225,11 +219,9 @@
     </div>
   </section>
 
-  <!-- YELLOW DIVIDER BANNER -->
   <div id="servicesAnchor" class="yellow-banner">Our Services</div>
 
   <div class="container">
-    <!-- DYNAMIC INSTANT LOAN BANNER (ADMIN THIKE LINK CHANGE HOBE) -->
     <div id="loanBanner" class="loan-banner hidden">
       <div>
         <h3>Instant Loan Apply</h3>
@@ -240,7 +232,7 @@
       </a>
     </div>
 
-    <input id="searchInput" class="search-bar" type="text" placeholder="Search service (e.g. PAN, CSP, Form, Bill)..." oninput="renderServices()" />
+    <input id="searchInput" class="search-bar" type="text" placeholder="Search service (e.g. PAN, Trade License, CSP, Bill)..." oninput="renderServices()" />
     <div id="serviceGrid" class="grid">Loading services...</div>
   </div>
 </div>
@@ -279,7 +271,6 @@
       </div>
 
       <div id="servicesSection" class="hidden">
-        <!-- ADMIN LOAN LINK SETTING -->
         <form onsubmit="saveLoanUrl(event)" style="background:#fff7ed; border:1px solid #fdba74; padding:14px; border-radius:10px; margin-bottom:16px;">
           <h3 style="color:#c2410c; margin-bottom:6px;">Instant Loan Link Settings</h3>
           <label style="margin-top:0; color:#9a3412;">Loan Website Link (https://...)</label>
@@ -296,19 +287,22 @@
           <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap:10px;">
             <div>
               <label>Service Name *</label>
-              <input id="svcName" required placeholder="e.g. Voter Card Apply" />
+              <input id="svcName" required placeholder="e.g. Trade License" />
             </div>
             <div>
               <label>Category</label>
-              <input id="svcCat" placeholder="e.g. Document" value="General" />
+              <input id="svcCat" placeholder="e.g. Business" value="General" />
             </div>
             <div>
               <label>Charge / Rate (Rs.) *</label>
-              <input id="svcPrice" type="number" min="0" required placeholder="100" />
+              <input id="svcPrice" type="number" min="0" required placeholder="300" />
             </div>
           </div>
-          <label>Documents Needed</label>
-          <input id="svcDocs" placeholder="e.g. Aadhaar Card, Birth Certificate" />
+          <label>Documents Needed (Comma `,` diye alada kore likhun)</label>
+          <input id="svcDocs" placeholder="e.g. Aadhaar Card, Voter Card, Land Record" />
+          <small style="color:var(--muted); display:block; margin-top:4px;">
+            Ekhane ja ja likhben (comma diye), customer Apply korle thik oi upload box gulo-i dekhabe!
+          </small>
           <div style="margin-top:12px; display:flex; gap:8px;">
             <button type="submit" class="btn btn-green">Save Service</button>
             <button type="button" class="btn btn-light" onclick="resetServiceForm()">Clear</button>
@@ -344,7 +338,7 @@
   <p style="text-align:center; font-size:12px;">Thank you for choosing ONESATHI!</p>
 </div>
 
-<!-- APPLY MODAL WITH PHOTO & DOCUMENT UPLOAD -->
+<!-- APPLY MODAL WITH DYNAMIC DOCUMENT UPLOAD -->
 <div id="applyModal" class="modal-bg hidden">
   <div class="modal">
     <h3 id="applyTitle" style="color:var(--green); margin-bottom:4px;">Apply Service</h3>
@@ -358,15 +352,8 @@
       <label>Mobile / WhatsApp Number *</label>
       <input id="custPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" />
 
-      <div class="file-box">
-        <label style="margin-top:0; color:var(--green);">Upload Passport Size Photo (JPG / PNG)</label>
-        <input id="docPhoto" type="file" accept="image/*" />
-        <label style="color:var(--green);">Upload Aadhaar Card (Photo / PDF)</label>
-        <input id="docAadhaar" type="file" accept="image/*,.pdf" />
-        <label style="color:var(--green);">Upload Birth Certificate (Photo / PDF)</label>
-        <input id="docBirthCert" type="file" accept="image/*,.pdf" />
-        <small style="color:var(--muted); display:block; margin-top:4px;">Max 5 MB per file (JPG, PNG, PDF).</small>
-      </div>
+      <!-- DYNAMIC UPLOAD BOXES APPEAR HERE -->
+      <div id="dynamicDocsBox" class="file-box"></div>
 
       <label>Extra Details (Optional)</label>
       <textarea id="custNotes" rows="2" placeholder="Any notes or preferred time..."></textarea>
@@ -423,6 +410,17 @@
     t.textContent = msg;
     t.classList.remove('hidden');
     setTimeout(() => t.classList.add('hidden'), 3200);
+  }
+
+  function parseDocList(docsNeededStr) {
+    if (!docsNeededStr || !docsNeededStr.trim()) {
+      return ['Supporting Document'];
+    }
+    // Split by comma or slash so admin can write "Aadhaar Card, Voter Card, Land Record"
+    return docsNeededStr
+      .split(',')
+      .map(item => item.trim())
+      .filter(item => item.length > 0);
   }
 
   async function loadLoanUrl() {
@@ -537,7 +535,16 @@
     document.getElementById('appSvcName').value = s.name;
     document.getElementById('appCharge').value = s.price;
     document.getElementById('applyTitle').textContent = s.name;
-    document.getElementById('applyMeta').textContent = `Charge: Rs. ${s.price} | Docs: ${s.docs_needed || 'As required'}`;
+    document.getElementById('applyMeta').textContent = `Charge: Rs. ${s.price}`;
+
+    // Build dynamic upload fields strictly from what Admin typed in docs_needed
+    const docsList = parseDocList(s.docs_needed);
+    const box = document.getElementById('dynamicDocsBox');
+    box.innerHTML = docsList.map((docName, idx) => `
+      <label style="margin-top:${idx === 0 ? '0' : '10px'}; color:var(--green);">Upload ${docName} (Photo / PDF)</label>
+      <input type="file" class="dyn-doc-input" data-label="${docName.replace(/"/g, '&quot;')}" accept="image/*,.pdf" />
+    `).join('') + `<small style="color:var(--muted); display:block; margin-top:6px;">Max 5 MB per file (JPG, PNG, PDF).</small>`;
+
     document.getElementById('applyModal').classList.remove('hidden');
   }
 
@@ -550,8 +557,9 @@
     if (file.size > 5 * 1024 * 1024) {
       throw new Error(`${label} file is larger than 5 MB.`);
     }
+    const safeLabel = label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const ext = file.name.split('.').pop();
-    const filePath = `${refNo}/${label}-${Date.now()}.${ext}`;
+    const filePath = `${refNo}/${safeLabel}-${Date.now()}.${ext}`;
     const { error } = await db.storage.from('documents').upload(filePath, file);
     if (error) throw error;
     const { data } = db.storage.from('documents').getPublicUrl(filePath);
@@ -566,13 +574,18 @@
 
     try {
       const ref_no = 'OS-' + Date.now().toString().slice(-6);
-      const photoFile = document.getElementById('docPhoto').files[0];
-      const aadhaarFile = document.getElementById('docAadhaar').files[0];
-      const birthFile = document.getElementById('docBirthCert').files[0];
+      const inputs = document.querySelectorAll('.dyn-doc-input');
+      const uploadedDocs = [];
 
-      const photo_url = await uploadDocFile(photoFile, ref_no, 'photo');
-      const aadhaar_url = await uploadDocFile(aadhaarFile, ref_no, 'aadhaar');
-      const birth_cert_url = await uploadDocFile(birthFile, ref_no, 'birth-cert');
+      for (let i = 0; i < inputs.length; i++) {
+        const input = inputs[i];
+        const file = input.files[0];
+        const label = input.dataset.label || `Doc ${i + 1}`;
+        if (file) {
+          const url = await uploadDocFile(file, ref_no, label);
+          uploadedDocs.push({ name: label, url });
+        }
+      }
 
       const payload = {
         ref_no,
@@ -582,9 +595,7 @@
         customer_name: document.getElementById('custName').value.trim(),
         phone: document.getElementById('custPhone').value.trim(),
         notes: document.getElementById('custNotes').value.trim(),
-        photo_url,
-        aadhaar_url,
-        birth_cert_url,
+        doc_urls: uploadedDocs,
         status: 'Pending'
       };
 
@@ -595,8 +606,8 @@
       e.target.reset();
       showToast(`Submitted! Ref ID: ${ref_no}`);
 
-      const docsList = `${photo_url ? 'Photo ' : ''}${aadhaar_url ? 'Aadhaar ' : ''}${birth_cert_url ? 'BirthCert' : ''}`.trim() || 'None';
-      const waText = `New Application on ONESATHI\nRef: ${ref_no}\nService: ${payload.service_name}\nCharge: Rs. ${payload.charge}\nName: ${payload.customer_name}\nPhone: ${payload.phone}\nDocs Uploaded: ${docsList}`;
+      const docsListStr = uploadedDocs.map(d => d.name).join(', ') || 'None';
+      const waText = `New Application on ONESATHI\nRef: ${ref_no}\nService: ${payload.service_name}\nCharge: Rs. ${payload.charge}\nName: ${payload.customer_name}\nPhone: ${payload.phone}\nDocs Uploaded: ${docsListStr}`;
       if (confirm(`Application Submitted!\nRef ID: ${ref_no}\n\nSend confirmation on WhatsApp?`)) {
         window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waText)}`, '_blank');
       }
@@ -674,12 +685,19 @@
     if (error) { showToast(error.message); return; }
     adminApps = data || [];
     document.getElementById('appsBody').innerHTML = adminApps.map(a => {
-      const docsHtml = `
-        ${a.photo_url ? `<a class="doc-link" href="${a.photo_url}" target="_blank">Photo</a>` : ''}
-        ${a.aadhaar_url ? `<a class="doc-link" href="${a.aadhaar_url}" target="_blank">Aadhaar</a>` : ''}
-        ${a.birth_cert_url ? `<a class="doc-link" href="${a.birth_cert_url}" target="_blank">Birth Cert</a>` : ''}
-        ${(!a.photo_url && !a.aadhaar_url && !a.birth_cert_url) ? '<small style="color:#94a3b8;">None</small>' : ''}
-      `;
+      let docsHtml = '';
+      if (Array.isArray(a.doc_urls) && a.doc_urls.length > 0) {
+        docsHtml = a.doc_urls.map(d => `<a class="doc-link" href="${d.url}" target="_blank">${d.name}</a>`).join('');
+      } else {
+        // Fallback for older applications
+        docsHtml = `
+          ${a.photo_url ? `<a class="doc-link" href="${a.photo_url}" target="_blank">Photo</a>` : ''}
+          ${a.aadhaar_url ? `<a class="doc-link" href="${a.aadhaar_url}" target="_blank">Aadhaar</a>` : ''}
+          ${a.birth_cert_url ? `<a class="doc-link" href="${a.birth_cert_url}" target="_blank">Birth Cert</a>` : ''}
+        `;
+      }
+      if (!docsHtml.trim()) docsHtml = '<small style="color:#94a3b8;">None</small>';
+
       return `
       <tr>
         <td><strong>${a.ref_no}</strong><br><small>${new Date(a.created_at).toLocaleDateString('en-IN')}</small></td>
