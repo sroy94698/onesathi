@@ -13,6 +13,7 @@
       --green: #0f6b47;
       --green-dark: #0a4f34;
       --navy: #0c3b60;
+      --sky: #0284c7;
       --yellow: #ffd21f;
       --yellow-dark: #f0bc00;
       --orange: #f97316;
@@ -48,6 +49,7 @@
     .btn:hover { opacity: 0.92; transform: translateY(-1px); }
     .btn-green { background: var(--green); color: #fff; }
     .btn-navy { background: var(--navy); color: #fff; }
+    .btn-sky { background: var(--sky); color: #fff; }
     .btn-yellow { background: var(--yellow); color: #0f172a; }
     .btn-orange { background: var(--orange); color: #fff; }
     .btn-wa { background: var(--whatsapp); color: #fff; }
@@ -91,6 +93,28 @@
     }
 
     .container { max-width: 1080px; margin: 0 auto; padding: 20px 16px; }
+
+    /* FLIGHT BOOKING SECTION */
+    .flight-card {
+      background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+      border: 2px solid #7dd3fc; border-radius: var(--radius);
+      padding: 20px; margin-bottom: 18px;
+      box-shadow: 0 6px 18px rgba(2,132,199,0.12);
+    }
+    .flight-header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+    .flight-header h3 { color: var(--navy); font-size: 1.25rem; }
+    .flight-badge {
+      background: var(--navy); color: #fff; font-size: 0.74rem;
+      font-weight: 700; padding: 4px 10px; border-radius: 99px;
+    }
+    .flight-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;
+    }
+    .flight-card label { margin-top: 0; color: var(--navy); font-size: 0.82rem; }
+    .flight-card input, .flight-card select { background: #fff; border: 1px solid #bae6fd; }
 
     .loan-banner {
       background: linear-gradient(135deg, #f97316, #ea580c);
@@ -186,6 +210,7 @@
       <span id="headerAddress" class="brand-sub">Sonapur Bus Stand, West Bengal</span>
     </div>
     <div class="nav-actions">
+      <a class="btn btn-sky btn-sm" href="#flightBookingBox">✈ Book Flight</a>
       <a id="headerWaBtn" class="btn btn-wa btn-sm" href="https://wa.me/918617531759?text=Hello%20ONESATHI,%20I%20need%20help%20with%20a%20service." target="_blank">WhatsApp: 8617531759</a>
       <button id="authBtn" class="btn btn-navy btn-sm" onclick="toggleAdminModal()">Admin Login</button>
       <button id="logoutBtn" class="btn btn-danger hidden" onclick="logoutAdmin()">Logout</button>
@@ -204,11 +229,14 @@
         </p>
         <ul class="feature-list">
           <li><span class="feat-icon">✓</span> Fast Online Form Fill-up & Printing</li>
-          <li><span class="feat-icon">✓</span> Custom Document Upload per Service</li>
+          <li><span class="feat-icon">✓</span> Authorized EaseMyTrip Flight Booking</li>
           <li><span class="feat-icon">✓</span> Live Application Status Tracking</li>
           <li><span class="feat-icon">✓</span> Instant WhatsApp Helpdesk Support</li>
         </ul>
-        <a href="#servicesAnchor" class="btn btn-green">Explore Services Today →</a>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a href="#servicesAnchor" class="btn btn-green">Explore Services →</a>
+          <a href="#flightBookingBox" class="btn btn-sky">✈ Flight Booking Request</a>
+        </div>
       </div>
 
       <div class="hero-card">
@@ -223,9 +251,68 @@
     </div>
   </section>
 
-  <div id="servicesAnchor" class="yellow-banner">Our Services</div>
+  <div id="servicesAnchor" class="yellow-banner">Our Services & Flight Booking</div>
 
   <div class="container">
+    <!-- FLIGHT TICKET BOOKING REQUEST FORM -->
+    <div id="flightBookingBox" class="flight-card">
+      <div class="flight-header">
+        <div>
+          <h3>✈ Flight Ticket Booking Request</h3>
+          <p style="font-size:0.84rem; color:#334155;">Best B2B fares for Domestic & International flights. Submit details & get fare quote on WhatsApp.</p>
+        </div>
+        <span class="flight-badge">Authorized Partner: EaseMyTrip • EMTIN39719009</span>
+      </div>
+
+      <form id="flightForm" onsubmit="submitFlightRequest(event)">
+        <div class="flight-grid">
+          <div>
+            <label>From (City / Airport) *</label>
+            <input id="fltFrom" required placeholder="e.g. Bagdogra (IXB)" />
+          </div>
+          <div>
+            <label>To (City / Airport) *</label>
+            <input id="fltTo" required placeholder="e.g. Kolkata (CCU)" />
+          </div>
+          <div>
+            <label>Journey Date *</label>
+            <input id="fltDate" type="date" required />
+          </div>
+          <div>
+            <label>Passengers *</label>
+            <input id="fltPassengers" type="number" min="1" max="20" value="1" required />
+          </div>
+          <div>
+            <label>Trip Type</label>
+            <select id="fltTripType">
+              <option value="One Way">One Way</option>
+              <option value="Round Trip">Round Trip</option>
+            </select>
+          </div>
+          <div>
+            <label>Travel Class</label>
+            <select id="fltClass">
+              <option value="Economy">Economy</option>
+              <option value="Premium Economy">Premium Economy</option>
+              <option value="Business">Business</option>
+            </select>
+          </div>
+          <div>
+            <label>Full Name *</label>
+            <input id="fltName" required placeholder="Your full name" />
+          </div>
+          <div>
+            <label>Mobile / WhatsApp No. *</label>
+            <input id="fltPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" />
+          </div>
+        </div>
+        <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <button id="submitFltBtn" type="submit" class="btn btn-sky">Send Flight Booking Request →</button>
+          <span style="font-size:0.8rem; color:#475569;">We will reply with the lowest available fare & confirm on WhatsApp.</span>
+        </div>
+      </form>
+    </div>
+
     <div id="loanBanner" class="loan-banner hidden">
       <div>
         <h3>Instant Loan Apply</h3>
@@ -251,7 +338,7 @@
       </div>
 
       <div class="tabs">
-        <button id="tabApps" class="tab active" onclick="switchTab('apps')">Applications / Docs / Bills</button>
+        <button id="tabApps" class="tab active" onclick="switchTab('apps')">Applications / Flights / Bills</button>
         <button id="tabServices" class="tab" onclick="switchTab('services')">Manage Services, Loan, UPI & Contact</button>
       </div>
 
@@ -262,7 +349,7 @@
               <tr>
                 <th>Ref / Date</th>
                 <th>Customer</th>
-                <th>Service</th>
+                <th>Service / Details</th>
                 <th>Documents</th>
                 <th>Charge / UTR</th>
                 <th>Status</th>
@@ -275,7 +362,6 @@
       </div>
 
       <div id="servicesSection" class="hidden">
-        <!-- CONTACT + LOAN LINK + UPI ID SETTINGS -->
         <form onsubmit="saveSiteSettings(event)" style="background:#fff7ed; border:1px solid #fdba74; padding:14px; border-radius:10px; margin-bottom:16px;">
           <h3 style="color:#c2410c; margin-bottom:8px;">Shop Contact, Loan Link & UPI Settings</h3>
           <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:10px;">
@@ -509,6 +595,55 @@
       .filter(item => item.length > 0);
   }
 
+  // FLIGHT BOOKING REQUEST SUBMIT
+  async function submitFlightRequest(e) {
+    e.preventDefault();
+    const btn = document.getElementById('submitFltBtn');
+    btn.disabled = true;
+    btn.textContent = 'Submitting Request...';
+
+    try {
+      const ref_no = 'OS-FLT-' + Date.now().toString().slice(-6);
+      const from = document.getElementById('fltFrom').value.trim();
+      const to = document.getElementById('fltTo').value.trim();
+      const date = document.getElementById('fltDate').value;
+      const passengers = document.getElementById('fltPassengers').value;
+      const tripType = document.getElementById('fltTripType').value;
+      const travelClass = document.getElementById('fltClass').value;
+      const customer_name = document.getElementById('fltName').value.trim();
+      const phone = document.getElementById('fltPhone').value.trim();
+
+      const flightNotes = `Route: ${from} → ${to} | Date: ${date} | Pax: ${passengers} | ${tripType} | ${travelClass}`;
+
+      const payload = {
+        ref_no,
+        service_name: `Flight: ${from} → ${to}`,
+        charge: 0,
+        customer_name,
+        phone,
+        notes: flightNotes,
+        doc_urls: [],
+        status: 'Pending'
+      };
+
+      const { error } = await db.from('applications').insert([payload]);
+      if (error) throw error;
+
+      e.target.reset();
+      showToast(`Flight Request Sent! Ref: ${ref_no}`);
+
+      const waText = `✈ Flight Booking Request (ONESATHI)\nRef: ${ref_no}\nName: ${customer_name}\nPhone: ${phone}\nRoute: ${from} to ${to}\nDate: ${date}\nPassengers: ${passengers}\nType: ${tripType} | Class: ${travelClass}`;
+      if (confirm(`Flight Request Submitted!\nRef ID: ${ref_no}\n\nSend request on WhatsApp for quick fare quote?`)) {
+        window.open(`https://wa.me/${getWaNumber()}?text=${encodeURIComponent(waText)}`, '_blank');
+      }
+    } catch (err) {
+      showToast('Error: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Send Flight Booking Request →';
+    }
+  }
+
   async function loadSiteSettings() {
     const { data, error } = await db
       .from('site_settings')
@@ -575,7 +710,7 @@
 
     const { data, error } = await db
       .from('applications')
-      .select('ref_no, customer_name, service_name, status, charge, created_at')
+      .select('ref_no, customer_name, service_name, status, charge, notes, created_at')
       .eq('ref_no', ref)
       .maybeSingle();
 
@@ -589,7 +724,8 @@
     }
     out.innerHTML = `
       <div><strong>Ref:</strong> ${data.ref_no} | <strong>Date:</strong> ${new Date(data.created_at).toLocaleDateString('en-IN')}</div>
-      <div><strong>Customer:</strong> ${data.customer_name} | <strong>Service:</strong> ${data.service_name} (Rs. ${data.charge})</div>
+      <div><strong>Customer:</strong> ${data.customer_name} | <strong>Service:</strong> ${data.service_name}${Number(data.charge) > 0 ? ` (Rs. ${data.charge})` : ''}</div>
+      ${data.notes ? `<div style="margin-top:4px; color:#334155;">${data.notes}</div>` : ''}
       <div style="margin-top:6px;"><strong>Status:</strong> <span class="status-pill st-${data.status}">${data.status}</span></div>
     `;
   }
@@ -815,9 +951,9 @@
       <tr>
         <td><strong>${a.ref_no}</strong><br><small>${new Date(a.created_at).toLocaleDateString('en-IN')}</small></td>
         <td>${a.customer_name}<br><small>${a.phone}</small></td>
-        <td>${a.service_name}</td>
+        <td><strong>${a.service_name}</strong>${a.notes ? `<br><small style="color:#0369a1;">${a.notes}</small>` : ''}</td>
         <td>${docsHtml}</td>
-        <td>Rs. ${a.charge}${a.utr_no ? `<br><small>UTR: ${a.utr_no}</small>` : ''}</td>
+        <td>${Number(a.charge) > 0 ? `Rs. ${a.charge}` : 'Quote'}${a.utr_no ? `<br><small>UTR: ${a.utr_no}</small>` : ''}</td>
         <td>
           <select onchange="updateAppStatus('${a.id}', this.value)" style="padding:4px; font-size:0.8rem;">
             <option value="Pending" ${a.status==='Pending'?'selected':''}>Pending</option>
@@ -827,7 +963,7 @@
         </td>
         <td style="white-space:nowrap;">
           <button class="btn btn-orange btn-sm" onclick="printReceipt('${a.id}')">PDF Bill</button>
-          <a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/91${a.phone}?text=${encodeURIComponent('ONESATHI Receipt\nRef: '+a.ref_no+'\nService: '+a.service_name+'\nCharge: Rs. '+a.charge+'\nStatus: '+a.status+'\nThank you!')}">WA</a>
+          <a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/91${a.phone}?text=${encodeURIComponent('ONESATHI Update\nRef: '+a.ref_no+'\nService: '+a.service_name+'\nStatus: '+a.status+'\nThank you!')}">WA</a>
           <button class="btn btn-danger" onclick="deleteApplication('${a.id}', '${a.ref_no}')">Del</button>
         </td>
       </tr>
@@ -860,6 +996,7 @@
       <p><strong>Customer Name:</strong> ${a.customer_name}</p>
       <p><strong>Mobile:</strong> ${a.phone}</p>
       <p><strong>Service:</strong> ${a.service_name}</p>
+      ${a.notes ? `<p><strong>Details:</strong> ${a.notes}</p>` : ''}
       <p><strong>UTR / Txn ID:</strong> ${a.utr_no || 'N/A'}</p>
       <p><strong>Status:</strong> ${a.status}</p>
       <p style="font-size:18px; margin-top:10px;"><strong>Total Charge: Rs. ${Number(a.charge).toFixed(2)}</strong></p>
