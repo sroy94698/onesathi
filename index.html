@@ -200,7 +200,7 @@
         <div class="hero-title-green">Trusted Digital Services.</div>
         <div class="hero-title-navy">Fast & Easy at Your Doorstep.</div>
         <p class="hero-desc">
-          PAN Card, Aadhaar, Trade License, Birth Certificate, Online Forms, Banking/CSP & Instant Loan support at <strong id="heroAddress">ONESATHI Kendra, Sonapur Bus Stand, West Bengal</strong>.
+          PAN Card, Aadhaar, Trade License, Birth Certificate, Online Forms, Flight Booking, Banking/CSP & Instant Loan support at <strong id="heroAddress">ONESATHI Kendra, Sonapur Bus Stand, West Bengal</strong>.
         </p>
         <ul class="feature-list">
           <li><span class="feat-icon">✓</span> Fast Online Form Fill-up & Printing</li>
@@ -236,7 +236,7 @@
       </a>
     </div>
 
-    <input id="searchInput" class="search-bar" type="text" placeholder="Search service (e.g. PAN, Trade License, CSP, Bill)..." oninput="renderServices()" />
+    <input id="searchInput" class="search-bar" type="text" placeholder="Search service (e.g. PAN, Flight, Trade License, CSP, Bill)..." oninput="renderServices()" />
     <div id="serviceGrid" class="grid">Loading services...</div>
   </div>
 </div>
@@ -423,6 +423,9 @@
     <button onclick="openPolicy('refund')">Refund Policy</button>
   </div>
   <span id="footerContact"><strong>ONESATHI</strong> – Sonapur Bus Stand, West Bengal | Helpdesk: 8617531759 | Email: onesathihelpdesk@gmail.com</span>
+  <div style="margin-top:6px; font-weight:700; color:#0c3b60;">
+    Authorized Travel Partner: EaseMyTrip | Agent ID: EMTIN39719009
+  </div>
 </footer>
 
 <script>
@@ -435,7 +438,6 @@
   let adminServices = [];
   let adminApps = [];
 
-  // Default fallback contact info (Admin theke save korle automatic override hobe)
   let siteConfig = {
     phone: '8617531759',
     address: 'Sonapur Bus Stand, West Bengal',
@@ -475,7 +477,7 @@
     const texts = {
       about: {
         title: 'About & Contact Us',
-        body: `<p><strong>ONESATHI</strong> is a digital service and assistance center located at <strong>${siteConfig.address}</strong>.</p><p style="margin-top:8px;">We assist customers with online forms, documentation guidance, printing, and service facilitation.</p><p style="margin-top:8px;"><strong>Phone / WhatsApp:</strong> +91 ${siteConfig.phone}<br><strong>Email:</strong> ${siteConfig.email}</p>`
+        body: `<p><strong>ONESATHI</strong> is a digital service and assistance center located at <strong>${siteConfig.address}</strong>.</p><p style="margin-top:8px;">We assist customers with online forms, documentation guidance, printing, travel booking, and service facilitation.</p><p style="margin-top:8px;"><strong>Phone / WhatsApp:</strong> +91 ${siteConfig.phone}<br><strong>Email:</strong> ${siteConfig.email}<br><strong>Authorized Travel Partner:</strong> EaseMyTrip (ID: EMTIN39719009)</p>`
       },
       privacy: {
         title: 'Privacy Policy',
@@ -532,7 +534,6 @@
       banner.classList.add('hidden');
     }
 
-    // Populate Admin form inputs
     const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
     setVal('adminLoanUrl', siteConfig.loan_url);
     setVal('adminUpiId', siteConfig.upi_id);
